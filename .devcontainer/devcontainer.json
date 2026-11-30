@@ -5,7 +5,7 @@
   "service": "dev",
   // « dev » est derrière un profil dans compose.yaml : le nommer ici l'active.
   // On ne lance pas api et web : on les démarre soi-même avec `npm run dev`.
-  "runServices": ["dev", "db", "ollama"],
+  "runServices": ["dev", "db", "ollama", "ollama-pull"],
   "workspaceFolder": "/workspace",
   "shutdownAction": "stopCompose",
   "remoteUser": "node",
