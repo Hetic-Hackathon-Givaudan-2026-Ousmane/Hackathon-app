@@ -4,6 +4,26 @@ import type { BriefResponse, Signal, VerdictResponse } from '../data/types.ts';
 const TIMEOUT_MS = 25000;
 const memo = new Map<string, Promise<unknown>>();
 
+export function answerOrigin(
+  response: VerdictResponse | BriefResponse,
+): string {
+  if (response.source === 'secours')
+    return response.message
+      ? 'Réponse de secours (cache indisponible)'
+      : 'Réponse de secours (IA indisponible)';
+  const label =
+    response.source === 'cache' ? 'Réponse pré-calculée' : 'Analyse IA';
+  return [
+    label,
+    response.model,
+    response.generatedAt
+      ? new Date(response.generatedAt).toLocaleDateString('fr-FR')
+      : undefined,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
 async function post<T>(path: string, id: string): Promise<T> {
   const ctrl = new AbortController();
   const t = window.setTimeout(() => ctrl.abort(), TIMEOUT_MS);

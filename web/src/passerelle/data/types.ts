@@ -89,7 +89,7 @@ export function sourceTypeCount(s: Pick<Signal, 'sources'>): number {
 }
 
 /* Contrats de l'API IA, partagés entre le navigateur et le serveur. */
-export type AnswerSource = 'ia' | 'secours';
+export type AnswerSource = 'ia' | 'cache' | 'secours';
 
 export interface VerdictAnswer {
   verdict: Verdict;
@@ -100,6 +100,8 @@ export interface VerdictAnswer {
 export interface VerdictResponse extends VerdictAnswer {
   source: AnswerSource;
   model?: string;
+  generatedAt?: string;
+  message?: string;
 }
 
 export interface Brief {
@@ -112,4 +114,6 @@ export interface BriefResponse {
   brief: Brief;
   source: AnswerSource;
   model?: string;
+  generatedAt?: string;
+  message?: string;
 }

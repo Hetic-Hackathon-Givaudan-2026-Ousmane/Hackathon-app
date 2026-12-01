@@ -11,7 +11,7 @@ import {
   type Verdict,
   type VerdictResponse,
 } from '../data/types.ts';
-import { fetchVerdict } from '../lib/api.ts';
+import { answerOrigin, fetchVerdict } from '../lib/api.ts';
 import { journal, useJournal } from '../lib/journal.ts';
 import { useFocusOnMount } from '../lib/useFocusOnMount.ts';
 import { AppHeader } from '../ui/AppHeader.tsx';
@@ -194,15 +194,14 @@ export default function TrendPage() {
                   {proposal.justification} La décision reste la vôtre.
                 </p>
                 <p className={styles.proposalNote}>
-                  {proposal.source === 'ia'
-                    ? 'Analyse IA sur les sources de la fiche'
-                    : 'Réponse de secours (IA indisponible)'}
+                  {answerOrigin(proposal)}
                   <span className={styles.limits}>
                     {' : à confirmer, '}
                     {proposal.limites.charAt(0).toLowerCase() +
                       proposal.limites.slice(1)}
                   </span>
                 </p>
+                {proposal.message && <p role="status">{proposal.message}</p>}
               </>
             ) : (
               <p className={styles.proposalTitle} role="status">

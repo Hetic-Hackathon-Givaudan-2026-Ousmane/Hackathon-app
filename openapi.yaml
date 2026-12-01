@@ -1,7 +1,9 @@
 openapi: 3.1.0
 info:
   title: Hackathon App API
-  description: API du prototype Passerelle et de ses fiches de tendance.
+  description: |
+    API du prototype Passerelle et de ses fiches de tendance.
+    Une route /api inconnue renvoie 404 avec un objet JSON { erreur }.
   version: 0.1.0
 servers:
   - url: http://localhost:3000
@@ -75,7 +77,7 @@ paths:
               $ref: '#/components/schemas/TrendRequest'
       responses:
         '200':
-          description: Verdict généré ou réponse de secours explicitement signalée.
+          description: Verdict généré, pré-calculé ou réponse de secours signalée. En mode démonstration, un cache absent fournit un secours accompagné d'un message et des tendances disponibles.
           content:
             application/json:
               schema:
@@ -98,7 +100,7 @@ paths:
               $ref: '#/components/schemas/TrendRequest'
       responses:
         '200':
-          description: Brief généré ou réponse de secours explicitement signalée.
+          description: Brief généré, pré-calculé ou réponse de secours signalée. En mode démonstration, un cache absent fournit un secours accompagné d'un message et des tendances disponibles.
           content:
             application/json:
               schema:
@@ -302,9 +304,17 @@ components:
           type: string
         source:
           type: string
-          enum: [ia, secours]
+          enum: [ia, cache, secours]
         model:
           type: string
+          description: Modèle utilisé pour la génération.
+        generatedAt:
+          type: string
+          format: date-time
+          description: Date de génération de la réponse pré-calculée.
+        message:
+          type: string
+          description: Explication en cas de réponse absente du cache de démonstration.
     TrendBrief:
       type: object
       required:
@@ -323,9 +333,17 @@ components:
               type: string
         source:
           type: string
-          enum: [ia, secours]
+          enum: [ia, cache, secours]
         model:
           type: string
+          description: Modèle utilisé pour la génération.
+        generatedAt:
+          type: string
+          format: date-time
+          description: Date de génération de la réponse pré-calculée.
+        message:
+          type: string
+          description: Explication en cas de réponse absente du cache de démonstration.
     TrendError:
       type: object
       required:

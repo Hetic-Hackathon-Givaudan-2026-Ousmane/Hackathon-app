@@ -8,7 +8,7 @@ import {
   type Brief,
   type BriefResponse,
 } from '../data/types.ts';
-import { fetchBrief } from '../lib/api.ts';
+import { answerOrigin, fetchBrief } from '../lib/api.ts';
 import { statusesFor, useJournal } from '../lib/journal.ts';
 import { useFocusOnMount } from '../lib/useFocusOnMount.ts';
 import { AppHeader } from '../ui/AppHeader.tsx';
@@ -141,11 +141,10 @@ export default function BriefPage() {
                 <p className={ui.label}>
                   Brouillon.{' '}
                   {response
-                    ? response.source === 'ia'
-                      ? 'Rédigé par l’IA à partir de la fiche, à relire.'
-                      : 'Réponse de secours (IA indisponible), rédigée à partir de la fiche.'
+                    ? `${answerOrigin(response)}, à relire.`
                     : 'Rédaction en cours.'}
                 </p>
+                {response?.message && <p role="status">{response.message}</p>}
               </div>
               <button
                 type="button"

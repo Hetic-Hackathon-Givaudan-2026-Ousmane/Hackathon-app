@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "b3b73960700594eec2956d70feaa5126c86e81fa702e43e3842550457bc19b12",
+      "trendId": "yuzu",
+      "operation": "verdict",
+      "provider": "ollama:11434",
+      "model": "llama3.2:1b",
+      "ficheHash": "ca77ca5419408737876780a3f56c793b615c87a81adfe117ed0f2537cc220ebc",
+      "promptHash": "6e72936b6799ddf1f26a1eff14ad487535a3d6931e8bb526194533db3230658b",
+      "generatedAt": "2026-12-01T09:37:38.291Z",
+      "result": {
+        "verdict": "Suivre",
+        "justification": "Puisque l'agrume japonais est mentionné dans plusieurs sources de confiance (vidéos de boissons et desserts au yuzu en progression, recherches sur le yuzu en hausse continue, lancements de boissons au yuzu en grande distribution) et que toutes ces sources mentionnent le goût du yuzu, je donne la priorité à suivre.",
+        "limites": "Je ne prends pas en compte le décalage de publication date (frise des sources), car les sources sont présentées à une date réelle (2026), et je ne suis pas en mesure de savoir si les sources ont été mises à jour à la date de l'analyse (2026)."
+      }
+    },
+    {
+      "id": "199d912b55af6238aa241a59b7eecc533768391394c4dddfc638beb6fb7ffdf1",
+      "trendId": "chocolat-dubai-pistache",
+      "operation": "verdict",
+      "provider": "ollama:11434",
+      "model": "llama3.2:1b",
+      "ficheHash": "6c64fdac4af12630bc267850a3da71ec8cb3338d37e56ba06d48dce515bb10a4",
+      "promptHash": "6e72936b6799ddf1f26a1eff14ad487535a3d6931e8bb526194533db3230658b",
+      "generatedAt": "2026-12-01T10:35:56.771Z",
+      "result": {
+        "verdict": "Suivre",
+        "justification": "L'information fournie est pertinente et pertinente pour l'analyse de la demande du client. Le chocolat de Dubaï et la pâte de pistache sont des ingrédients couramment utilisés dans la confection de produits alimentaires et de parfums. La mention de la pâte de pistache en parfumerie est particulièrement intéressante, car cela renforce l'idée d'un produit qui combine les deux ingrédients.",
+        "limites": "L'information fournie n'est pas suffisante pour déterminer la tendance du marché, car elle n'inclut pas d'informations sur la qualité ou la quantité de production."
+      }
+    },
+    {
+      "id": "22eea14076adde6ea9a919c9c7606ee3535085943e8de9772a78396804113efe",
+      "trendId": "matcha",
+      "operation": "brief",
+      "provider": "ollama:11434",
+      "model": "llama3.2:1b",
+      "ficheHash": "570c084b1251d6f7869484051452a34f8a5234deaa2e7d19c614c067a22555a6",
+      "promptHash": "83ae986284e81ea87c063b47a171d4a72545d88e6ebf83185041f116dd8c27ad",
+      "generatedAt": "2026-12-01T11:21:07.519Z",
+      "result": {
+        "pourquoi": "Il est possible que le matcha soit une bonne forme pour les parfums.",
+        "fenetre": "À confirmer si le délai goût vers parfum n’est pas prouvé.",
+        "reserve": "Il existe des sources simules sur les données et les événements relatifs au matcha et à la boisson pour les parfums. Il faut confirmer ces sources pour avoir des informations précises sur les données simulées."
+      }
+    }
+  ]
+}
