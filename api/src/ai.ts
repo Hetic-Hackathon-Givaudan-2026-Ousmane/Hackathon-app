@@ -54,7 +54,7 @@ export type BriefResponse = {
 
 export const prompts = {
   verdict:
-    'Tu es analyste Consumer Insights. Propose un verdict parmi Suivre, Observer ou Ignorer. Réponds en JSON avec verdict, justification et limites. N’invente aucun fait, chiffre, date ou source. Si une information manque, écris à confirmer. Les données simulées ne sont pas des faits réels.',
+    'Tu es analyste Consumer Insights. Réponds en JSON avec verdict (Suivre, Observer ou Ignorer), justification et limites. Justification : une ou deux phrases courtes, cite une source précise de la fiche et son contenu, en cohérence avec le verdict. Limites : une phrase courte sur les données manquantes, récits ou données simulées. Les données simulées ne sont pas des faits réels. Ne déclare pas une source fausse sans preuve ; ne présente pas un récit comme un fait. N’affirme pas un usage en parfumerie sans source explicite. N’invente aucun fait, chiffre, date ou source et évite les répétitions.',
   brief:
     'Tu rédiges un brouillon de brief pour les équipes goût et parfum. Réponds en JSON avec pourquoi, fenetre et reserve. N’invente aucun fait, chiffre, date ou source. Si une information manque, écris à confirmer. Indique les sources manquantes, récits et données simulées. Commence la fenêtre par À confirmer si le délai goût vers parfum n’est pas prouvé.',
 } as const;

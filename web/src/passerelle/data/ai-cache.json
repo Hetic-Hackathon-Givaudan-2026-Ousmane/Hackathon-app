@@ -45,6 +45,111 @@
         "fenetre": "À confirmer si le délai goût vers parfum n’est pas prouvé.",
         "reserve": "Il existe des sources simules sur les données et les événements relatifs au matcha et à la boisson pour les parfums. Il faut confirmer ces sources pour avoir des informations précises sur les données simulées."
       }
+    },
+    {
+      "id": "30353e0d243c9ef13452dd56155e9d58396d608c1d880ad6b2cda08d91291dce",
+      "trendId": "matcha",
+      "operation": "verdict",
+      "provider": "ollama:11434",
+      "model": "llama3.2:1b",
+      "ficheHash": "570c084b1251d6f7869484051452a34f8a5234deaa2e7d19c614c067a22555a6",
+      "promptHash": "0d6b018d92218a40259c3e2f1e68bec5bf7ff2c6e0f36248340cd54e700383e0",
+      "generatedAt": "2026-12-02T09:35:38.415Z",
+      "result": {
+        "verdict": "Ignorer",
+        "justification": "Le fait de mentionner une source qui n'est pas vérifiée (Boissons au matcha très présentes dans les vidéos de cafés) et la mention de contenu manquant (goût, ligne, delay gout-vers-parfum) sont des points à considérer. Bien que le contenu soit une donnée, il est préférable de vérifier les sources et les informations avant de les utiliser. En outre, le fait de mentionner des faits qui ne sont pas vérifiés est préoccupant. ",
+        "limites": "Il n'y a pas de faits réels ou vérifiés à contrecart les informations fournies dans la fiche. Les données simulées ne sont pas des faits réels et ne sont pas des informations à prendre en compte. Le fait de mentionner des limites non clairement définies (ex : 'goût', 'ligne', 'delay gout-vers-parfum') est également préoccupant et nécessite une attention particulière."
+      }
+    },
+    {
+      "id": "6e0bf238da650c95f1c511e3788285db42856af613629326a111fec4a1b24b5e",
+      "trendId": "yuzu",
+      "operation": "brief",
+      "provider": "ollama:11434",
+      "model": "llama3.2:1b",
+      "ficheHash": "ca77ca5419408737876780a3f56c793b615c87a81adfe117ed0f2537cc220ebc",
+      "promptHash": "83ae986284e81ea87c063b47a171d4a72545d88e6ebf83185041f116dd8c27ad",
+      "generatedAt": "2026-12-02T09:37:02.681Z",
+      "result": {
+        "pourquoi": "Cette fiche répertorie les informations sur le yuzu, un agrume japonais qui est apparu sur les cartes de chefs pour entrer dans les boissons du quotidien.",
+        "fenetre": "À confirmer si le délai goût vers parfum n’est pas prouvé.",
+        "reserve": "Ce qui est simule, pas inventé"
+      }
+    },
+    {
+      "id": "c07839e25c2182e0829d482d7d73705c27ea9aff61edb49fb26ec241a9691f3b",
+      "trendId": "chocolat-dubai-pistache",
+      "operation": "verdict",
+      "provider": "ollama:11434",
+      "model": "llama3.2:1b",
+      "ficheHash": "6c64fdac4af12630bc267850a3da71ec8cb3338d37e56ba06d48dce515bb10a4",
+      "promptHash": "0d6b018d92218a40259c3e2f1e68bec5bf7ff2c6e0f36248340cd54e700383e0",
+      "generatedAt": "2026-12-02T09:38:36.744Z",
+      "result": {
+        "verdict": "Suivre",
+        "justification": "La source 'Gulf News, 07/10/2025' fournit des informations sur les ventes de chocolats fourrés à la pistache, mais elle n'évoque pas le chocolat de Dubaï et pistache. Cela signifie que l'accroche et la famille du chocolat de Dubaï et pistache ne sont pas mentionnés. Le fait est donc évoqué, mais pas confirmé. La source est donc fausse. La décision est donc de ne pas Suivre l'accroche et la famille du chocolat de Dubaï et pistache. La source n'est pas vérifiée, ce qui signifie que l'analyse est limitée.",
+        "limites": "L'analyse est limitée car l'accroche et la famille du chocolat de Dubaï et pistache ne sont pas mentionnées, et l'information est fausse."
+      }
+    },
+    {
+      "id": "bf5d83a0488e6305df3c64c5bf8891d9772501f7dd631f73c8189e29ad52d978",
+      "trendId": "yuzu",
+      "operation": "verdict",
+      "provider": "ollama:11434",
+      "model": "llama3.2:1b",
+      "ficheHash": "ca77ca5419408737876780a3f56c793b615c87a81adfe117ed0f2537cc220ebc",
+      "promptHash": "0d6b018d92218a40259c3e2f1e68bec5bf7ff2c6e0f36248340cd54e700383e0",
+      "generatedAt": "2026-12-02T09:39:23.594Z",
+      "result": {
+        "verdict": "Suivre",
+        "justification": "Le fait de 'Vidéos de boissons et desserts au yuzu en progression' est simuleé dans les données simulées mais il n'y a aucun article réel qui mentionne le yuzu dans cette catégorie. Cela suggère que l'usage du yuzu dans les boissons du quotidien est peu probable.",
+        "limites": "Les données simulées utilisent des informations de sources non confiables, ce qui peut entraîner des erreurs de connaissance. Il est également possible que les données simulées soient biaisées ou inexactes, ce qui rend difficile l'obtention d'un verdict précis."
+      }
+    },
+    {
+      "id": "debcdbd8cfa35fa8d19728c1b73c885a1d0b940fc2c663c40740d4741ea88b12",
+      "trendId": "matcha",
+      "operation": "verdict",
+      "provider": "ollama:11434",
+      "model": "llama3.2:1b",
+      "ficheHash": "570c084b1251d6f7869484051452a34f8a5234deaa2e7d19c614c067a22555a6",
+      "promptHash": "4ccdcb55fe606d0019e09ed9174c780453a830e9852ef2ff7ad405e5377d8003",
+      "generatedAt": "2026-12-02T09:56:15.303Z",
+      "result": {
+        "verdict": "Suivre",
+        "justification": "L'analyse de données simules est un moyen de comprendre les tendances de l'industrie, mais elle ne doit pas être utilisée pour prendre des décisions ou des prédictions réelles.",
+        "limites": "De plus, les données simules peuvent être influencées par des facteurs externes tels que les publicités ou les communications marketing, il est donc difficile de tirer des conclusions précises."
+      }
+    },
+    {
+      "id": "25c7139d13babcd775b59b259244790c688cd68cba39bc2236a247ce4346e232",
+      "trendId": "yuzu",
+      "operation": "verdict",
+      "provider": "ollama:11434",
+      "model": "llama3.2:1b",
+      "ficheHash": "ca77ca5419408737876780a3f56c793b615c87a81adfe117ed0f2537cc220ebc",
+      "promptHash": "4ccdcb55fe606d0019e09ed9174c780453a830e9852ef2ff7ad405e5377d8003",
+      "generatedAt": "2026-12-02T09:56:36.865Z",
+      "result": {
+        "verdict": "Suivre",
+        "justification": "Une donnée provenant d'une fiche sur des boissons du quotidien",
+        "limites": "La fiche n'est pas exhaustive, il faut attendre une nouvelle source pour en savoir plus sur le goût de yuzu en hausse."
+      }
+    },
+    {
+      "id": "310cd7cf383e82adf4a66ca7d1c11e5286cc55a529c469179d14dd644f02291c",
+      "trendId": "chocolat-dubai-pistache",
+      "operation": "brief",
+      "provider": "ollama:11434",
+      "model": "llama3.2:1b",
+      "ficheHash": "6c64fdac4af12630bc267850a3da71ec8cb3338d37e56ba06d48dce515bb10a4",
+      "promptHash": "83ae986284e81ea87c063b47a171d4a72545d88e6ebf83185041f116dd8c27ad",
+      "generatedAt": "2026-12-02T10:01:52.103Z",
+      "result": {
+        "pourquoi": "La qualité de ce chocolat de Dubaï et pistache est difficile à déterminer sans la présence de données concretes sur son goût et son parfum. Sans ces informations, nous ne pouvons pas faire une évaluation précise des qualités du produit. à confirmer",
+        "fenetre": "À confirmer",
+        "reserve": "Veuillez confirmer les informations du délai goût vers parfum et de la disponibilité du produit pour évaluer la qualité et l'efficacité de cette fiche."
+      }
     }
   ]
 }
