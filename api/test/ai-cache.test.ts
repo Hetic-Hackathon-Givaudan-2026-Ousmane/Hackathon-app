@@ -3,7 +3,11 @@ import test from 'node:test';
 import {
   applyVerdictRule,
   askStructured,
+  fallbackVerdict,
+  renderBriefSelection,
+  renderVerdictSelection,
   responseSchemas,
+  schemaFor,
   trendsById,
   validateBrief,
   validateVerdict,
@@ -58,13 +62,134 @@ test('validation des réponses et restriction du verdict', () => {
   const answer = validateVerdict(
     {
       verdict: 'Suivre',
-      justification: 'La tendance mérite observation.',
-      limites: 'À vérifier.',
+      justification:
+        'Je recommande Suivre parce que «Boissons au matcha très présentes dans les vidéos de cafés» est publié par «Veille simulée» en mai 2026 et les sources montrent un signal répété.',
+      limites:
+        'Ce signal est simulé et ne constitue pas un fait réel ; la source presse est un récit.',
     },
     trend,
   );
+  assert.throws(
+    () =>
+      validateVerdict(
+        {
+          verdict: 'Suivre',
+          justification:
+            'Je recommande Suivre parce que la hausse du signal est intéressante.',
+          limites: 'Données simulées.',
+        },
+        trend,
+      ),
+    /source de la fiche/,
+  );
+  assert.throws(
+    () =>
+      validateVerdict(
+        {
+          verdict: 'Suivre',
+          justification:
+            'Je recommande Ignorer parce que «Boissons au matcha très présentes dans les vidéos de cafés» est publié par «Veille simulée».',
+          limites: 'Données simulées.',
+        },
+        trend,
+      ),
+    /expliquer le verdict/,
+  );
   const limited = { ...trend, sources: [] };
   assert.equal(applyVerdictRule(answer, limited).verdict, 'Observer');
+});
+
+test('brief : opportunité sourcée, action et réserves exigées', () => {
+  const chocolate = trendsById.get('chocolat-dubai-pistache');
+  if (!chocolate) throw new Error('Fiche chocolat absente');
+  const source = chocolate.sources[2];
+  const brief = {
+    pourquoi: `La piste de test produit s’appuie sur «${source.excerpt}», publié par «${source.outlet}».`,
+    fenetre:
+      'À confirmer : vérifier le calendrier et tester un concept avant toute décision.',
+    reserve:
+      'Le délai goût vers parfum reste à confirmer et la source parfum est un récit.',
+  };
+  assert.deepEqual(validateBrief(brief, chocolate), brief);
+  assert.throws(
+    () =>
+      validateBrief(
+        {
+          ...brief,
+          pourquoi: 'Une piste intéressante à explorer sans source citée.',
+        },
+        chocolate,
+      ),
+    /source de la fiche/,
+  );
+  assert.throws(
+    () =>
+      validateBrief(
+        {
+          ...brief,
+          fenetre: 'Cette semaine, lancer un produit.',
+        },
+        chocolate,
+      ),
+    /commencer par « À confirmer »/,
+  );
+});
+
+test('rendu déterministe : citation factuelle et réserves préservées', () => {
+  const chocolate = trendsById.get('chocolat-dubai-pistache');
+  if (!chocolate) throw new Error('Fiche chocolat absente');
+  const verdictSchema = schemaFor('verdict', chocolate);
+  assert.deepEqual(verdictSchema.properties.sourceIndex, {
+    type: 'integer',
+    enum: [2, 1, 0],
+  });
+  const verdict = renderVerdictSelection(
+    { verdict: 'Observer', sourceIndex: 1 },
+    chocolate,
+  );
+  assert.match(verdict.justification, /Pic de recherches Google, mars 2025/);
+  assert.match(verdict.justification, /Gulf News/);
+  assert.match(
+    verdict.limites,
+    /récit.*ne prouve pas un usage courant en parfumerie/,
+  );
+  assert.match(verdict.limites, /délai goût vers parfum reste à confirmer/);
+  assert.doesNotMatch(verdict.limites, /simulée/i);
+  assert.throws(
+    () =>
+      renderVerdictSelection({ verdict: 'Suivre', sourceIndex: 3 }, chocolate),
+    /source non factuelle/,
+  );
+
+  const brief = renderBriefSelection(
+    {
+      opportunite: 'explorer_relais_parfum',
+      action: 'verifier_sources',
+      sourceIndex: 1,
+    },
+    chocolate,
+  );
+  assert.match(brief.pourquoi, /Piste métier/);
+  assert.match(brief.pourquoi, /Pic de recherches Google, mars 2025/);
+  assert.match(brief.fenetre, /^À confirmer/);
+  assert.match(brief.fenetre, /vérifier les sources/);
+  assert.match(brief.reserve, /récit/);
+  assert.match(brief.reserve, /délai goût vers parfum/);
+
+  const matcha = trendsById.get('matcha');
+  if (!matcha) throw new Error('Fiche matcha absente');
+  const simulatedVerdict = renderVerdictSelection(
+    { verdict: 'Observer', sourceIndex: 0 },
+    matcha,
+  );
+  assert.match(simulatedVerdict.limites, /simulée/);
+  assert.match(simulatedVerdict.limites, /récit/);
+  assert.equal(
+    applyVerdictRule({ ...simulatedVerdict, verdict: 'Suivre' }, matcha)
+      .verdict,
+    'Observer',
+  );
+  assert.equal(fallbackVerdict(matcha).source, 'secours');
 });
 
 test('délai configurable hors ligne sans modifier le délai interactif', async (t) => {
@@ -84,20 +209,24 @@ test('délai configurable hors ligne sans modifier le délai interactif', async 
     else process.env.AI_MODEL = originalModel;
   });
   const delays: number[] = [];
-  t.mock.method(AbortSignal, 'timeout', (ms) => {
+  t.mock.method(AbortSignal, 'timeout', (ms: number) => {
     delays.push(ms);
     return new AbortController().signal;
   });
   const urls: string[] = [];
   const formats: unknown[] = [];
-  t.mock.method(globalThis, 'fetch', async (input, init) => {
-    urls.push(String(input));
-    const body = JSON.parse(String(init?.body)) as {
-      response_format: unknown;
-    };
-    formats.push(body.response_format);
-    return Response.json({ choices: [{ message: { content: '{}' } }] });
-  });
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async (input: URL | RequestInfo, init?: RequestInit) => {
+      urls.push(String(input));
+      const body = JSON.parse(String(init?.body)) as {
+        response_format: unknown;
+      };
+      formats.push(body.response_format);
+      return Response.json({ choices: [{ message: { content: '{}' } }] });
+    },
+  );
   await askStructured('test', {});
   await askStructured(
     'test',
@@ -125,7 +254,7 @@ test('délai configurable hors ligne sans modifier le délai interactif', async 
 
 test('prévol : fournisseur inaccessible ou modèle absent signalé', async (t) => {
   let attempts = 0;
-  t.mock.method(globalThis, 'fetch', async (input) => {
+  t.mock.method(globalThis, 'fetch', async (input: URL | RequestInfo) => {
     assert.equal(String(input), 'http://ollama:11434/v1/models');
     attempts++;
     if (attempts === 1) throw new Error('connexion impossible');

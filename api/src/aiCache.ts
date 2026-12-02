@@ -2,9 +2,12 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
+  contextFor,
   ficheFor,
   isRecord,
   prompts,
+  RENDERING_VERSION,
+  schemaFor,
   USER_PROMPT_PREFIX,
   type Trend,
 } from './ai.js';
@@ -97,9 +100,16 @@ export function identity(
   provider: string,
   model: string,
 ) {
-  const ficheHash = sha256(JSON.stringify(ficheFor(trend)));
+  const ficheHash = sha256(
+    JSON.stringify([ficheFor(trend), contextFor(trend, operation)]),
+  );
   const promptHash = sha256(
-    JSON.stringify([prompts[operation], USER_PROMPT_PREFIX]),
+    JSON.stringify([
+      prompts[operation],
+      USER_PROMPT_PREFIX,
+      schemaFor(operation, trend),
+      RENDERING_VERSION,
+    ]),
   );
   const id = sha256(
     JSON.stringify([

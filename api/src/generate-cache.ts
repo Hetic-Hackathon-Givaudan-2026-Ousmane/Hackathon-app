@@ -1,13 +1,14 @@
 import { renameSync, rmSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import {
+  applyVerdictRule,
   askStructured,
-  ficheFor,
+  contextFor,
   prompts,
-  responseSchemas,
+  renderBriefSelection,
+  renderVerdictSelection,
+  schemaFor,
   trendsById,
-  validateBrief,
-  validateVerdict,
 } from './ai.js';
 import {
   CACHE_PATH,
@@ -65,16 +66,19 @@ for (const id of requested) {
   }
   for (const operation of operations) {
     try {
+      if (!trend.sources.some((source) => source.label === 'Fait')) {
+        throw new Error('Aucune source Fait pour étayer une réponse IA');
+      }
       const raw = await askStructured(
         prompts[operation],
-        ficheFor(trend),
+        contextFor(trend, operation),
         timeoutMs,
-        responseSchemas[operation],
+        schemaFor(operation, trend),
       );
       const result =
         operation === 'verdict'
-          ? validateVerdict(raw, trend)
-          : validateBrief(raw, trend);
+          ? applyVerdictRule(renderVerdictSelection(raw, trend), trend)
+          : renderBriefSelection(raw, trend);
       const key = identity(trend, operation, provider, AI_MODEL);
       const current = loadCache();
       const next = {
