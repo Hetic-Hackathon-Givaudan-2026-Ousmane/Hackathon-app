@@ -13,9 +13,9 @@ const MONTHS = [
   'déc.',
 ];
 
-/** "2023-12" donne "déc. 2023", "2025-10-07" donne "07/10/2025", null donne "Date à confirmer". */
+/** "2023-12" donne "déc. 2023", "2025-10-07" donne "07/10/2025", null donne "Date non renseignée". */
 export function formatDate(date: string | null): string {
-  if (!date) return 'Date à confirmer';
+  if (!date) return 'Date non renseignée';
   const [y, m, d] = date.split('-');
   if (d) return `${d}/${m}/${y}`;
   return `${MONTHS[Number(m) - 1]} ${y}`;

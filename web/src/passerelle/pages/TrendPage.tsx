@@ -2,23 +2,47 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { getSignal } from '../data/signals.ts';
 import {
+  articleUrl,
   CORE_TYPES,
+  delayLabel,
+  historicalDelay,
+  keyFigureText,
   labelText,
+  NO_LINK_LABEL,
   SOURCE_TYPE_LABEL,
   STAGE_LABEL,
   STAGE_ORDER,
   sourceTypeCount,
+  universeStages,
+  type Source,
   type Verdict,
   type VerdictResponse,
 } from '../data/types.ts';
+import { formatDate } from '../lib/format.ts';
 import { answerOrigin, fetchVerdict } from '../lib/api.ts';
-import { journal, useJournal } from '../lib/journal.ts';
+import {
+  journal,
+  statusesFor,
+  useJournal,
+  type SourceStatus,
+} from '../lib/journal.ts';
 import { useFocusOnMount } from '../lib/useFocusOnMount.ts';
 import { AppHeader } from '../ui/AppHeader.tsx';
 import { Badge } from '../ui/Badge.tsx';
 import { Passerelle } from '../ui/Passerelle.tsx';
 import ui from '../ui/ui.module.css';
 import styles from './pages.module.css';
+
+function verificationText(
+  s: Pick<Source, 'label' | 'type'>,
+  status: SourceStatus,
+): string {
+  if (labelText(s) === 'Récit de presse')
+    return 'Récit de presse : non compté comme vérifié';
+  if (status === 'verifiee') return 'Vérifiée par l’analyste';
+  if (status === 'a-confirmer') return 'À confirmer par l’analyste';
+  return 'Pas encore vérifiée par l’analyste';
+}
 
 const DECISION_CLASS: Record<Verdict, string> = {
   Suivre: ui.follow,
@@ -55,9 +79,14 @@ export default function TrendPage() {
   if (!signal) return <Navigate to="/" replace />;
 
   const decision = j.decisions[signal.id]?.verdict ?? null;
-  const coreSources = signal.sources.filter((s) => CORE_TYPES.includes(s.type));
+  const statuses = statusesFor(j, signal.id, signal.sources.length);
+  const coreSources = signal.sources
+    .map((s, index) => ({ s, status: statuses[index] }))
+    .filter(({ s }) => CORE_TYPES.includes(s.type));
   const types = sourceTypeCount(signal);
-  const stageIndex = STAGE_ORDER.indexOf(signal.stage);
+  const delay = historicalDelay(signal);
+  const { gout, parfum } = universeStages(signal);
+  const stageIndex = gout.stage ? STAGE_ORDER.indexOf(gout.stage) : -1;
   const outlets = [
     ...new Set(signal.sources.map((s) => s.outlet.split(',')[0])),
   ].join(' ; ');
@@ -87,8 +116,11 @@ export default function TrendPage() {
           aria-label="Indicateurs de tendance"
         >
           <article className={`${ui.card} ${styles.metric} ${styles.cycle}`}>
-            <p className={ui.label}>Stade du cycle</p>
-            <p className={ui.value}>{STAGE_LABEL[signal.stage]}</p>
+            <p className={ui.label}>Stades du cycle</p>
+            <p className={ui.value}>Goût · {gout.label}</p>
+            <p className={`${ui.value} ${parfum.stage ? '' : ui.pending}`}>
+              Parfum · {parfum.label}
+            </p>
             <div className={styles.cycleScale}>
               <div className={styles.cycleTrack} aria-hidden="true">
                 {STAGE_ORDER.map((s, i) => (
@@ -99,7 +131,10 @@ export default function TrendPage() {
                   />
                 ))}
               </div>
-              <ol className={styles.cycleLabels} aria-label="Stades du cycle">
+              <ol
+                className={styles.cycleLabels}
+                aria-label="Stades du cycle du goût"
+              >
                 {STAGE_ORDER.map((s, i) => (
                   <li
                     key={s}
@@ -120,11 +155,17 @@ export default function TrendPage() {
           </article>
           <article className={`${ui.card} ${styles.metric}`}>
             <p className={ui.label}>Délai goût vers parfum</p>
-            <p
-              className={`${ui.value} ${signal.gustoToPerfumeDelay ? '' : ui.pending}`}
-            >
-              {signal.gustoToPerfumeDelay ?? 'À confirmer'}
+            <p className={`${ui.value} ${delay ? '' : ui.pending}`}>
+              {delayLabel(signal)}
             </p>
+            {delay ? (
+              <p className={ui.label}>
+                {delay.from.when} : {delay.from.text} → {delay.to.when} :{' '}
+                {delay.to.text}. Intervalle historique entre les événements
+                retenus, précision au mois ; ni prévision ni preuve de
+                causalité.
+              </p>
+            ) : null}
           </article>
         </section>
 
@@ -142,7 +183,7 @@ export default function TrendPage() {
             </h2>
             <ul className={styles.sourceList}>
               {CORE_TYPES.map((t) => {
-                const items = coreSources.filter((s) => s.type === t);
+                const items = coreSources.filter(({ s }) => s.type === t);
                 if (!items.length) {
                   return (
                     <li key={t} className={`${ui.card} ${styles.sourceCard}`}>
@@ -153,7 +194,7 @@ export default function TrendPage() {
                     </li>
                   );
                 }
-                return items.map((s, i) => (
+                return items.map(({ s, status }, i) => (
                   <li
                     key={`${t}-${i}`}
                     className={`${ui.card} ${styles.sourceCard}`}
@@ -161,6 +202,28 @@ export default function TrendPage() {
                     <div>
                       <p className={ui.label}>{SOURCE_TYPE_LABEL[t]}</p>
                       <p>{s.excerpt}</p>
+                      <p className={styles.small}>
+                        {s.outlet} · {formatDate(s.date)}
+                      </p>
+                      <p className={s.keyFigure ? undefined : ui.pending}>
+                        {keyFigureText(s)}
+                      </p>
+                      <p className={styles.small}>
+                        {verificationText(s, status)}
+                      </p>
+                      {articleUrl(s) ? (
+                        <a
+                          className={ui.link}
+                          href={articleUrl(s) ?? undefined}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          aria-label={`Ouvrir l’article : ${s.outlet} (nouvel onglet)`}
+                        >
+                          Ouvrir l’article
+                        </a>
+                      ) : (
+                        <span className={ui.pending}>{NO_LINK_LABEL}</span>
+                      )}
                     </div>
                     <Badge kind={s.label === 'Fait' ? 'fait' : 'recit'}>
                       {labelText(s)}

@@ -17,6 +17,8 @@ export interface Source {
   outlet: string;
   /** Résumé à relire par l'analyste */
   summary: string;
+  /** Chiffre clé de la source (ex. "+1 234 %"), absent ou null si la fiche n'en fournit pas */
+  keyFigure?: string | null;
   /** Vide si aucune URL n'a été fournie : aucun lien n'est alors affiché */
   url: string;
 }
@@ -27,7 +29,25 @@ export interface TimelineEvent {
   when: string | null;
   text: string;
   reliability: Reliability;
+  /** Date structurée AAAA-MM ; sert au tri et au calcul du délai. Absente si la date est inconnue. */
+  date?: string | null;
+  /** Antécédent : événement antérieur au point de départ, qui n'établit aucun passage du goût au parfum. */
+  antecedent?: boolean;
+  /** Borne du délai historique : départ côté goût, arrivée côté parfum. */
+  delayBound?: 'depart' | 'arrivee';
+  /** Référence précise de l'événement ; vide ou absente si l'article exact reste à renseigner. */
+  reference?: { outlet: string; date: string | null; url: string };
+  /** Précaution de lecture (précision au mois, source unique, divergence de date). */
+  caution?: string;
 }
+
+/** Stade d'un univers ; `stage` vaut null quand aucune trace datée n'est documentée. */
+export interface UniverseStage {
+  stage: Stage | null;
+  label: string;
+}
+
+export const NO_TRACE_LABEL = 'Aucune trace documentée';
 
 export interface Signal {
   id: string;
@@ -36,7 +56,12 @@ export interface Signal {
   family: string;
   /** Note goût présentée sur le stand */
   ingredient: string;
+  /** Stade du goût (alimentaire) ; conservé pour les fiches sans `goutStage`. */
   stage: Stage;
+  /** Stade du goût avec son libellé daté ; absent sur les fiches anciennes. */
+  goutStage?: UniverseStage;
+  /** Stade du parfum ; absent sur les fiches anciennes. */
+  parfumStage?: UniverseStage;
   verdict: Verdict;
   sources: Source[];
   events: TimelineEvent[];
@@ -69,10 +94,43 @@ export const STAGE_LABEL: Record<Stage, string> = {
   retombee: 'Retombée',
 };
 
+/** Stades goût et parfum d'une fiche, avec repli pour les fiches sans les nouveaux champs. */
+export function universeStages(
+  s: Pick<Signal, 'stage' | 'goutStage' | 'parfumStage'>,
+): {
+  gout: UniverseStage;
+  parfum: UniverseStage;
+} {
+  return {
+    gout: s.goutStage ?? { stage: s.stage, label: STAGE_LABEL[s.stage] },
+    parfum: s.parfumStage ?? { stage: null, label: NO_TRACE_LABEL },
+  };
+}
+
 export const STAGE_ORDER: Stage[] = ['faible', 'hausse', 'pic', 'retombee'];
 
 /** Les trois types qui fondent un verdict : réseaux sociaux, recherches, presse et ventes. */
 export const CORE_TYPES: SourceType[] = ['social', 'search', 'press'];
+
+export const NO_FIGURE_LABEL = 'Chiffre non disponible';
+export const NO_LINK_LABEL = 'Lien de l’article à renseigner';
+export const NO_DATE_LABEL = 'Date non renseignée';
+
+export function keyFigureText(s: Pick<Source, 'keyFigure'>): string {
+  return s.keyFigure?.trim() || NO_FIGURE_LABEL;
+}
+
+/** URL de l'article exact : une page d'accueil ou une URL invalide n'est pas un lien d'article. */
+export function articleUrl(s: Pick<Source, 'url'>): string | null {
+  try {
+    const u = new URL(s.url);
+    const isHttp = u.protocol === 'https:' || u.protocol === 'http:';
+    const isHome = u.pathname.replace(/\/+$/, '') === '' && !u.search;
+    return isHttp && !isHome ? u.href : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Libellé de pastille : "Récit de presse" pour la presse, "Récit" ailleurs. */
 export function labelText(s: Pick<Source, 'label' | 'type'>): string {
@@ -80,6 +138,24 @@ export function labelText(s: Pick<Source, 'label' | 'type'>): string {
   return s.type === 'press' || s.type === 'perfume'
     ? 'Récit de presse'
     : 'Récit';
+}
+
+export type VerificationStatus = 'verifiee' | 'a-confirmer' | null;
+
+/** Un récit de presse n'est jamais compté comme vérifié, même si l'analyste l'a coché. */
+export function countsAsVerified(
+  s: Pick<Source, 'label' | 'type'>,
+  status: VerificationStatus,
+): boolean {
+  return status === 'verifiee' && labelText(s) !== 'Récit de presse';
+}
+
+export function verifiedCount(
+  sources: Pick<Source, 'label' | 'type'>[],
+  statuses: VerificationStatus[],
+): number {
+  return sources.filter((s, i) => countsAsVerified(s, statuses[i] ?? null))
+    .length;
 }
 
 export function sourceTypeCount(s: Pick<Signal, 'sources'>): number {
@@ -116,4 +192,69 @@ export interface BriefResponse {
   model?: string;
   generatedAt?: string;
   message?: string;
+}
+
+export const NO_DELAY_LABEL = 'Délai non documenté';
+
+export interface HistoricalDelay {
+  months: number;
+  from: TimelineEvent;
+  to: TimelineEvent;
+}
+
+const MONTH_PATTERN = /^(\d{4})-(\d{2})/;
+
+/** Nombre de mois entre deux dates AAAA-MM (ou AAAA-MM-JJ) ; null si une date manque ou est invalide. */
+export function monthsBetween(
+  from: string | null | undefined,
+  to: string | null | undefined,
+): number | null {
+  const a = from ? MONTH_PATTERN.exec(from) : null;
+  const b = to ? MONTH_PATTERN.exec(to) : null;
+  if (!a || !b) return null;
+  return (Number(b[1]) - Number(a[1])) * 12 + (Number(b[2]) - Number(a[2]));
+}
+
+/** Événements triés par date structurée ; ceux sans date restent à la fin, dans leur ordre d'origine. */
+export function chronological<T extends { date?: string | null }>(
+  events: T[],
+): T[] {
+  return events
+    .map((event, index) => ({ event, index }))
+    .sort((x, y) => {
+      const a = x.event.date ?? null;
+      const b = y.event.date ?? null;
+      if (a === null || b === null) {
+        return Number(a === null) - Number(b === null) || x.index - y.index;
+      }
+      return a.localeCompare(b) || x.index - y.index;
+    })
+    .map(({ event }) => event);
+}
+
+/**
+ * Délai historique entre les deux bornes documentées (départ goût, arrivée parfum),
+ * calculé à partir des dates structurées. Les antécédents ne comptent jamais.
+ * Retourne null si une borne manque, n'est pas datée ou si l'ordre est inversé.
+ */
+export function historicalDelay(signal: {
+  events: TimelineEvent[];
+}): HistoricalDelay | null {
+  const usable = signal.events.filter((e) => !e.antecedent && e.date);
+  const from = chronological(
+    usable.filter((e) => e.lane === 'gout' && e.delayBound === 'depart'),
+  )[0];
+  const to = chronological(
+    usable.filter((e) => e.lane === 'parfum' && e.delayBound === 'arrivee'),
+  )[0];
+  if (!from || !to) return null;
+  const months = monthsBetween(from.date, to.date);
+  return months !== null && months >= 0 ? { months, from, to } : null;
+}
+
+export function delayLabel(signal: { events: TimelineEvent[] }): string {
+  const delay = historicalDelay(signal);
+  return delay
+    ? `Environ ${delay.months} mois, observé sur ce cas`
+    : NO_DELAY_LABEL;
 }

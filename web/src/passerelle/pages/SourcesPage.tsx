@@ -1,6 +1,14 @@
 import { Link, Navigate, useParams } from 'react-router';
 import { getSignal } from '../data/signals.ts';
-import { labelText, SOURCE_TYPE_LABEL } from '../data/types.ts';
+import {
+  articleUrl,
+  countsAsVerified,
+  keyFigureText,
+  labelText,
+  NO_LINK_LABEL,
+  SOURCE_TYPE_LABEL,
+  verifiedCount,
+} from '../data/types.ts';
 import { formatDate } from '../lib/format.ts';
 import { journal, statusesFor, useJournal } from '../lib/journal.ts';
 import { useFocusOnMount } from '../lib/useFocusOnMount.ts';
@@ -18,7 +26,7 @@ export default function SourcesPage() {
 
   const n = signal.sources.length;
   const statuses = statusesFor(j, signal.id, n);
-  const verified = statuses.filter((s) => s === 'verifiee').length;
+  const verified = verifiedCount(signal.sources, statuses);
   const unconfirmed = n - verified;
 
   const summary =
@@ -76,6 +84,9 @@ export default function SourcesPage() {
                   </div>
                   <div>
                     <p>{s.excerpt}</p>
+                    <p className={s.keyFigure ? ui.value : ui.pending}>
+                      {keyFigureText(s)}
+                    </p>
                     <Badge kind={s.label === 'Fait' ? 'fait' : 'recit'}>
                       {labelText(s)}
                     </Badge>
@@ -83,6 +94,12 @@ export default function SourcesPage() {
                   <div>
                     <p className={ui.label}>Résumé (à relire)</p>
                     <p>{s.summary}</p>
+                    {status === 'verifiee' && !countsAsVerified(s, status) ? (
+                      <p className={styles.warning}>
+                        Récit de presse : non compté parmi les sources
+                        vérifiées.
+                      </p>
+                    ) : null}
                     {s.label === 'Récit' ? (
                       <p className={styles.warning}>
                         Récit non confirmé : à vérifier avant de conclure
@@ -93,18 +110,18 @@ export default function SourcesPage() {
                       </p>
                     ) : null}
                   </div>
-                  {s.url ? (
+                  {articleUrl(s) ? (
                     <a
                       className={ui.link}
-                      href={s.url}
+                      href={articleUrl(s) ?? undefined}
                       target="_blank"
                       rel="noreferrer noopener"
                       aria-label={`Ouvrir la source : ${s.outlet} (nouvel onglet)`}
                     >
-                      Ouvrir la source
+                      Ouvrir l’article
                     </a>
                   ) : (
-                    <span className={ui.label}>Lien non fourni</span>
+                    <span className={ui.pending}>{NO_LINK_LABEL}</span>
                   )}
                 </div>
                 <div
@@ -151,7 +168,7 @@ export default function SourcesPage() {
         <p className={styles.note}>
           {signal.isSimulated
             ? 'Données simulées pour la démonstration : aucune source réelle à ouvrir.'
-            : 'Données de démonstration : Gulf News, 07/10/2025 ; Journal du Luxe. Les liens mènent à l’accueil de chaque publication.'}
+            : 'Données de démonstration : Gulf News, 07/10/2025 ; Journal du Luxe. Les liens d’articles exacts restent à renseigner.'}
         </p>
       </main>
 

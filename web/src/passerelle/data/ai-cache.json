@@ -330,6 +330,96 @@
         "fenetre": "À confirmer. À partir du repère 2026-09, surveiller les prochains signaux avant toute transposition du goût au parfum.",
         "reserve": "Les données de la fiche sont simulées, pas des observations réelles. Le délai goût vers parfum reste à confirmer."
       }
+    },
+    {
+      "id": "cca797250b6d1db09a3db7d3ffd00b0af0f8843dbdea88e567604e2e2331e1fc",
+      "trendId": "chocolat-dubai-pistache",
+      "operation": "verdict",
+      "provider": "localhost:11434",
+      "model": "qwen2.5:3b",
+      "ficheHash": "e3625d9980d5d909fb7f020420dae60b17984339a51e6181f5bb5db056ba2711",
+      "promptHash": "f56b685d70141e4b7efdddc321d54579e09cfbb43d91faadc241063e52df2817",
+      "generatedAt": "2026-12-02T17:59:46.986Z",
+      "result": {
+        "verdict": "Observer",
+        "justification": "Je recommande Observer parce que la fiche rapporte «Pic de recherches Google, mars 2025» — Gulf News, 07/10/2025 (chiffre non disponible ; repère chronologique : 2025-03) ; et «Chocolats fourrés à la pistache : +1 234 % de ventes sur un an (NielsenIQ)» — Gulf News, 07/10/2025, d'après NielsenIQ (chiffre clé : +1 234 % ; repère chronologique : 2025-10-07) ; ce repère doit être confirmé avant une décision de développement goût-parfum.",
+        "limites": "La fiche ne comporte qu’un seul chiffre sourcé : le verdict s’appuie sur les preuves disponibles, dont des repères chronologiques sans mesure. La mention «Pistache en parfumerie (Kayali, Prada, Hermès) : date à confirmer» (Journal du Luxe) est un récit à confirmer et ne prouve pas un usage courant en parfumerie. La mention «Parfum Dubai Chocolate d’Oud al Anfar en février, Al Hajis Kunafa Pistachio en mars» (GreekReporter, 31/03/2025) est un récit à confirmer et ne prouve pas un usage courant en parfumerie. Le délai d’environ 14 mois est un intervalle historique observé sur ce cas, pas une prévision ni une preuve de causalité."
+      }
+    },
+    {
+      "id": "0ea383619cb575e526862e5f20005e8289ad764121e6e7045656dc4dd42fb15e",
+      "trendId": "chocolat-dubai-pistache",
+      "operation": "brief",
+      "provider": "localhost:11434",
+      "model": "qwen2.5:3b",
+      "ficheHash": "24bdad7a5d05fd01af66728615f501223be5c1ac8bbb34ce9b30aefa9a5cc539",
+      "promptHash": "aafb50fcbc6758ed9b31126a395674b679b7fc57c01ee1b4ed1c09068ee329d9",
+      "generatedAt": "2026-12-02T18:00:18.466Z",
+      "result": {
+        "pourquoi": "Piste métier : tester un concept goût avant d’étudier un relais parfum. La fiche rapporte «Chocolats fourrés à la pistache : +1 234 % de ventes sur un an (NielsenIQ)» — Gulf News, 07/10/2025, d'après NielsenIQ (chiffre clé : +1 234 % ; repère chronologique : 2025-10-07).",
+        "fenetre": "À partir du repère 2025-10-07, surveiller les prochains signaux. Repère historique : environ 14 mois entre Déc. 2023 (Vidéo TikTok virale) et Févr. 2025 (Parfum Dubai Chocolate d’Oud al Anfar), au mois près.",
+        "reserve": "Les sources de type récit ne sont pas confirmées. Le délai d’environ 14 mois est un intervalle historique observé sur ce cas, pas une prévision ni une preuve de causalité."
+      }
+    },
+    {
+      "id": "8d6effb90ff0857f61f25b043ff1d2fa19a00efb374745883e7d19934b024ab1",
+      "trendId": "matcha",
+      "operation": "verdict",
+      "provider": "localhost:11434",
+      "model": "qwen2.5:3b",
+      "ficheHash": "d2dc0a6b97afc80fe2735030f7c92ad3dacf613e1e0b1653bd14b59ca407cbb4",
+      "promptHash": "9aba1626109220b912676bf2d9ceab155092594b5b5a2e2494d678e5c7e4cf04",
+      "generatedAt": "2026-12-02T18:00:44.474Z",
+      "result": {
+        "verdict": "Observer",
+        "justification": "Je recommande Observer parce que la fiche rapporte «Boissons au matcha très présentes dans les vidéos de cafés» — Veille simulée (chiffre non disponible ; repère chronologique : 2026-05) ; et «Recherches sur le matcha stables à un niveau élevé» — Veille simulée (chiffre non disponible ; repère chronologique : 2026-06) ; ce repère doit être confirmé avant une décision de développement goût-parfum.",
+        "limites": "La fiche ne comporte aucun chiffre sourcé : le verdict s’appuie sur les preuves disponibles, dont des repères chronologiques sans mesure. Cette fiche est simulée et ne constitue pas une observation réelle. La mention «Articles sur la saturation de l'offre matcha» (Veille simulée) est un récit à confirmer et ne prouve pas un usage courant en parfumerie. Délai non documenté : le délai goût vers parfum reste à confirmer."
+      }
+    },
+    {
+      "id": "968e590926a6d7a9e7bc93c416a133d53755dd4446e24f3e80f6e8fd65e51097",
+      "trendId": "matcha",
+      "operation": "brief",
+      "provider": "localhost:11434",
+      "model": "qwen2.5:3b",
+      "ficheHash": "997314c203025acd6485b88608ce1c8a301a08da65ead81f6031bb60427b03e3",
+      "promptHash": "52803e126cd7a401b1064fd7ac36e5297f8d73392d6e0c98be4d2ad9ad6f5854",
+      "generatedAt": "2026-12-02T18:01:00.367Z",
+      "result": {
+        "pourquoi": "Piste métier : suivre l’évolution de la demande avant de prioriser un concept. La fiche rapporte «Boissons au matcha très présentes dans les vidéos de cafés» — Veille simulée (chiffre non disponible ; repère chronologique : 2026-05).",
+        "fenetre": "À confirmer. À partir du repère 2026-05, surveiller les prochains signaux avant toute transposition du goût au parfum.",
+        "reserve": "Les sources de type récit ne sont pas confirmées. Les données de la fiche sont simulées, pas des observations réelles. Délai non documenté : le délai goût vers parfum reste à confirmer."
+      }
+    },
+    {
+      "id": "aa743aff42977a0cfe51733b2e159f2748dfd0638d37e1d44215edeb1567a437",
+      "trendId": "yuzu",
+      "operation": "verdict",
+      "provider": "localhost:11434",
+      "model": "qwen2.5:3b",
+      "ficheHash": "53571f44f690a84fe9018adf6c0eb391c78e6db5f37a056c4a84f1792a2e4811",
+      "promptHash": "f56b685d70141e4b7efdddc321d54579e09cfbb43d91faadc241063e52df2817",
+      "generatedAt": "2026-12-02T18:01:09.529Z",
+      "result": {
+        "verdict": "Suivre",
+        "justification": "Je recommande Suivre parce que la fiche rapporte «Vidéos de boissons et desserts au yuzu en progression» — Veille simulée (chiffre non disponible ; repère chronologique : 2026-07) ; et «Recherches sur le yuzu en hausse continue» — Veille simulée (chiffre non disponible ; repère chronologique : 2026-08) ; ce signal factuel du goût mérite un suivi ; le relais en parfumerie reste une hypothèse à confirmer.",
+        "limites": "La fiche ne comporte aucun chiffre sourcé : le verdict s’appuie sur les preuves disponibles, dont des repères chronologiques sans mesure. Cette fiche est simulée et ne constitue pas une observation réelle. Délai non documenté : le délai goût vers parfum reste à confirmer."
+      }
+    },
+    {
+      "id": "fccd1e8a6d9601af1d445467f0dc2fd67b4a7fe7fef03c9c0da7041872599d0c",
+      "trendId": "yuzu",
+      "operation": "brief",
+      "provider": "localhost:11434",
+      "model": "qwen2.5:3b",
+      "ficheHash": "57d894f6846c1832c25d56b272d2ff9a52dab65be462540948dd221052a50241",
+      "promptHash": "aafb50fcbc6758ed9b31126a395674b679b7fc57c01ee1b4ed1c09068ee329d9",
+      "generatedAt": "2026-12-02T18:01:24.953Z",
+      "result": {
+        "pourquoi": "Piste métier : tester un concept goût avant d’étudier un relais parfum. La fiche rapporte «Lancements de boissons au yuzu en grande distribution» — Veille simulée (chiffre non disponible ; repère chronologique : 2026-09).",
+        "fenetre": "À confirmer. À partir du repère 2026-09, surveiller les prochains signaux avant toute transposition du goût au parfum.",
+        "reserve": "Les données de la fiche sont simulées, pas des observations réelles. Délai non documenté : le délai goût vers parfum reste à confirmer."
+      }
     }
   ]
 }

@@ -5,8 +5,16 @@
     "hook": "Née dans l'alimentaire, déjà citée en parfumerie",
     "family": "Gourmande",
     "ingredient": "pistache",
-    "stage": "hausse",
-    "verdict": "Suivre",
+    "stage": "pic",
+    "goutStage": {
+      "stage": "pic",
+      "label": "Pic de recherches passé — mars 2025"
+    },
+    "parfumStage": {
+      "stage": null,
+      "label": "Lancements datés — févr. 2025 (Oud al Anfar), mars 2025 (Al Hajis)"
+    },
+    "verdict": "Observer",
     "sources": [
       {
         "type": "social",
@@ -15,7 +23,7 @@
         "excerpt": "Vidéo TikTok virale, décembre 2023",
         "outlet": "Gulf News, 07/10/2025",
         "summary": "Le signal naît sur les réseaux sociaux en décembre 2023.",
-        "url": "https://gulfnews.com/"
+        "url": ""
       },
       {
         "type": "search",
@@ -24,16 +32,17 @@
         "excerpt": "Pic de recherches Google, mars 2025",
         "outlet": "Gulf News, 07/10/2025",
         "summary": "L'intérêt du grand public culmine en mars 2025.",
-        "url": "https://gulfnews.com/"
+        "url": ""
       },
       {
         "type": "press",
         "label": "Fait",
         "date": "2025-10-07",
         "excerpt": "Chocolats fourrés à la pistache : +1 234 % de ventes sur un an (NielsenIQ)",
+        "keyFigure": "+1 234 %",
         "outlet": "Gulf News, 07/10/2025, d'après NielsenIQ",
         "summary": "Les ventes confirment la tendance côté produit.",
-        "url": "https://gulfnews.com/"
+        "url": ""
       },
       {
         "type": "perfume",
@@ -42,15 +51,32 @@
         "excerpt": "Pistache en parfumerie (Kayali, Prada, Hermès) : date à confirmer",
         "outlet": "Journal du Luxe",
         "summary": "La pistache est citée en parfumerie, mais la date n'est pas établie.",
-        "url": "https://journalduluxe.fr/"
+        "url": ""
+      },
+      {
+        "type": "perfume",
+        "label": "Récit",
+        "date": "2025-03-31",
+        "excerpt": "Parfum Dubai Chocolate d’Oud al Anfar en février, Al Hajis Kunafa Pistachio en mars",
+        "outlet": "GreekReporter, 31/03/2025",
+        "summary": "Deux lancements de parfums inspirés du chocolat de Dubaï, datés au mois.",
+        "url": "https://greekreporter.com/2025/03/31/dubai-chocolate-viral-dessert-perfume/"
       }
     ],
     "events": [
       {
         "lane": "gout",
         "when": "Déc. 2023",
+        "date": "2023-12",
+        "delayBound": "depart",
         "text": "Vidéo TikTok virale",
-        "reliability": "fait"
+        "reliability": "fait",
+        "reference": {
+          "outlet": "Gulf News",
+          "date": "2025-10-07",
+          "url": ""
+        },
+        "caution": "Décembre 2023 selon Product et Gulf News ; GreekReporter (31/03/2025) évoque « début 2024 ». Lien exact de l’article Gulf News à renseigner."
       },
       {
         "lane": "gout",
@@ -61,14 +87,49 @@
       {
         "lane": "gout",
         "when": "Mars 2025",
+        "date": "2025-03",
         "text": "Pic de recherches Google",
         "reliability": "fait"
       },
       {
         "lane": "parfum",
-        "when": null,
-        "text": "Pistache en parfumerie (Kayali, Prada, Hermès)",
-        "reliability": "recit"
+        "when": "Mars 2023",
+        "date": "2023-03",
+        "antecedent": true,
+        "text": "Kayali Yum Pistachio Gelato | 33 (antécédent : sorti avant la vidéo TikTok, il ne prouve pas un passage du goût au parfum)",
+        "reliability": "fait",
+        "reference": {
+          "outlet": "Olfastory",
+          "date": null,
+          "url": "https://www.olfastory.com/parfum/kayali-yum-pistachio-gelato-33"
+        }
+      },
+      {
+        "lane": "parfum",
+        "when": "Févr. 2025",
+        "date": "2025-02",
+        "delayBound": "arrivee",
+        "text": "Parfum Dubai Chocolate d’Oud al Anfar",
+        "reliability": "recit",
+        "reference": {
+          "outlet": "GreekReporter",
+          "date": "2025-03-31",
+          "url": "https://greekreporter.com/2025/03/31/dubai-chocolate-viral-dessert-perfume/"
+        },
+        "caution": "Précision au mois, source de presse unique ; l’année n’est qu’implicite dans l’article."
+      },
+      {
+        "lane": "parfum",
+        "when": "Mars 2025",
+        "date": "2025-03",
+        "text": "Al Hajis Kunafa Pistachio",
+        "reliability": "recit",
+        "reference": {
+          "outlet": "GreekReporter",
+          "date": "2025-03-31",
+          "url": "https://greekreporter.com/2025/03/31/dubai-chocolate-viral-dessert-perfume/"
+        },
+        "caution": "Précision au mois, source de presse unique."
       }
     ],
     "signalIntensity": 0.95,
@@ -76,12 +137,12 @@
     "gustoToPerfumeDelay": null,
     "isSimulated": false,
     "fallback": {
-      "justification": "Le signal social précède le pic de plus d'un an, et la pistache apparaît déjà en parfumerie.",
-      "limites": "Le délai goût vers parfum est à confirmer. Le lien avec la parfumerie repose sur un récit de presse dont la date n'est pas établie.",
+      "justification": "Je recommande Observer : le signal social précède de plus d'un an le pic de recherches de mars 2025, désormais passé, et les deux lancements parfum datés (févr. et mars 2025) reposent sur une source de presse unique.",
+      "limites": "Le délai d’environ 14 mois est un intervalle historique observé sur ce seul cas, pas une prévision ni une preuve de causalité. Les lancements parfum reposent sur un récit de presse, à précision mensuelle.",
       "brief": {
         "pourquoi": "Le signal apparaît sur les réseaux sociaux plus d'un an avant le pic de recherches (décembre 2023, puis mars 2025).",
         "fenetre": "À confirmer. Repère du cas : de l'automne 2024 (lancement Lindt en Europe, à confirmer) au pic de recherches Google de mars 2025.",
-        "reserve": "Le lien avec la parfumerie repose sur un récit de presse non confirmé."
+        "reserve": "Intervalle historique observé sur ce cas, ni prévision ni preuve de causalité ; les lancements parfum reposent sur un récit de presse à confirmer."
       }
     }
   },
@@ -92,6 +153,8 @@
     "family": "Fruitée verte",
     "ingredient": "figue",
     "stage": "hausse",
+    "goutStage": { "stage": "hausse", "label": "En hausse — sept. 2026" },
+    "parfumStage": { "stage": null, "label": "Aucune trace documentée" },
     "verdict": "Observer",
     "sources": [
       {
@@ -143,6 +206,8 @@
     "family": "Verte thé",
     "ingredient": "matcha",
     "stage": "pic",
+    "goutStage": { "stage": "pic", "label": "Pic — juin 2026" },
+    "parfumStage": { "stage": null, "label": "Aucune trace documentée" },
     "verdict": "Observer",
     "sources": [
       {
@@ -209,6 +274,8 @@
     "family": "Hespéridée",
     "ingredient": "yuzu",
     "stage": "hausse",
+    "goutStage": { "stage": "hausse", "label": "En hausse — sept. 2026" },
+    "parfumStage": { "stage": null, "label": "Aucune trace documentée" },
     "verdict": "Suivre",
     "sources": [
       {
@@ -264,7 +331,7 @@
     "gustoToPerfumeDelay": null,
     "isSimulated": true,
     "fallback": {
-      "justification": "Trois types de sources factuelles convergent et les arrivées dépassent nettement les départs. Le yuzu mérite un suivi actif côté goût comme côté parfum.",
+      "justification": "Trois types de sources factuelles convergent et les arrivées dépassent nettement les départs. Le yuzu mérite un suivi côté goût ; le relais en parfumerie reste une hypothèse à confirmer.",
       "limites": "Délai goût vers parfum à confirmer. Les lancements cités ne disent rien des volumes vendus."
     }
   },
@@ -275,6 +342,8 @@
     "family": "Épicée",
     "ingredient": "safran",
     "stage": "faible",
+    "goutStage": { "stage": "faible", "label": "Signal faible — oct. 2026" },
+    "parfumStage": { "stage": null, "label": "Aucune trace documentée" },
     "verdict": "Observer",
     "sources": [
       {
@@ -326,6 +395,8 @@
     "family": "Boisée",
     "ingredient": "oud",
     "stage": "retombee",
+    "goutStage": { "stage": "retombee", "label": "Retombée — août 2026" },
+    "parfumStage": { "stage": null, "label": "Aucune trace documentée" },
     "verdict": "Ignorer",
     "sources": [
       {
@@ -377,6 +448,8 @@
     "family": "Gourmande",
     "ingredient": "vanille",
     "stage": "retombee",
+    "goutStage": { "stage": "retombee", "label": "Retombée — juin 2026" },
+    "parfumStage": { "stage": null, "label": "Aucune trace documentée" },
     "verdict": "Ignorer",
     "sources": [
       {
@@ -443,6 +516,8 @@
     "family": "Fruitée",
     "ingredient": "cerise",
     "stage": "faible",
+    "goutStage": { "stage": "faible", "label": "Signal faible — oct. 2026" },
+    "parfumStage": { "stage": null, "label": "Aucune trace documentée" },
     "verdict": "Observer",
     "sources": [
       {

@@ -300,6 +300,7 @@ components:
           enum: [Suivre, Observer, Ignorer]
         justification:
           type: string
+          description: Justification (900 caractères au plus) citant une ou deux sources Fait avec leur éditeur. Deux chiffres clés distincts sont cités lorsque la fiche les fournit ; sinon la limite est indiquée dans `limites`. Une date y est présentée comme repère chronologique.
         limites:
           type: string
         source:
