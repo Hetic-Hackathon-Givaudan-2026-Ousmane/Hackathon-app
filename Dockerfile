@@ -13,8 +13,9 @@ RUN npm ci
 
 COPY api api
 COPY web web
-# L'API applique db/init/003-journal.sql au démarrage
+# Les schémas sont appliqués par l'API au démarrage.
 COPY db/init db/init
-RUN npm run build -w api
+RUN npm run build
 
-EXPOSE 3000 5173
+EXPOSE 3000
+CMD ["npm", "run", "start", "-w", "api"]
