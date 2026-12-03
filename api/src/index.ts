@@ -18,6 +18,7 @@ import {
   type TrendResponse,
 } from './ai.js';
 import { identity, loadCache, type Operation } from './aiCache.js';
+import { ErreurReleve, jetonValide, lireEnvoi } from './collecte.js';
 
 try {
   process.loadEnvFile();
@@ -25,20 +26,27 @@ try {
   if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
 }
 
-const { DATABASE_URL, AI_BASE_URL, AI_MODEL, AI_API_KEY = '' } = process.env;
+const {
+  DATABASE_URL,
+  AI_BASE_URL,
+  AI_MODEL,
+  AI_API_KEY = '',
+  COLLECTE_TOKEN = '',
+} = process.env;
 if (!DATABASE_URL) throw new Error('DATABASE_URL est obligatoire');
 const PORT = Number(process.env.PORT ?? 3000);
 const demoMode = process.env.AI_DEMO_MODE === 'true';
 const cacheEntries = demoMode ? loadCache().entries : [];
 const db = new pg.Pool({ connectionString: DATABASE_URL });
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 
-const schemas = ['001-schema.sql', '003-journal.sql'].map((name) =>
-  readFileSync(
-    fileURLToPath(new URL(`../../db/init/${name}`, import.meta.url)),
-    'utf8',
-  ),
+const schemas = ['001-schema.sql', '003-journal.sql', '004-collecte.sql'].map(
+  (name) =>
+    readFileSync(
+      fileURLToPath(new URL(`../../db/init/${name}`, import.meta.url)),
+      'utf8',
+    ),
 );
 async function initializeDatabase() {
   for (const schema of schemas) await db.query(schema);
@@ -270,6 +278,98 @@ app.post(['/api/verdict', '/api/brief'], async (req, res) => {
         : { brief: fallbackBrief(trend), source: 'secours' },
     );
   }
+});
+
+app.post('/api/collecte', async (req, res) => {
+  if (!COLLECTE_TOKEN) {
+    res.status(503).json({ erreur: 'Collecte désactivée sur ce serveur' });
+    return;
+  }
+  if (!jetonValide(req.get('authorization'), COLLECTE_TOKEN)) {
+    res.status(401).json({ erreur: 'Jeton de collecte invalide' });
+    return;
+  }
+  let envoi: ReturnType<typeof lireEnvoi>;
+  try {
+    envoi = lireEnvoi(req.body);
+  } catch (error) {
+    if (!(error instanceof ErreurReleve)) throw error;
+    res.status(400).json({ erreur: error.message });
+    return;
+  }
+  const client = await db.connect();
+  try {
+    await client.query('BEGIN');
+    for (const { terme, tendance } of envoi.termes) {
+      await client.query(
+        `INSERT INTO collecte_termes (terme, trend_id) VALUES ($1, $2)
+         ON CONFLICT (terme)
+         DO UPDATE SET trend_id = EXCLUDED.trend_id, updated_at = now()`,
+        [terme, tendance && trendsById.has(tendance) ? tendance : null],
+      );
+    }
+    for (const r of envoi.releves) {
+      await client.query(
+        `INSERT INTO collecte_releves (terme, plateforme, collected_at, contenu)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (terme, plateforme, collected_at)
+         DO UPDATE SET contenu = EXCLUDED.contenu, received_at = now()`,
+        [
+          r.terme,
+          r.plateforme,
+          r.collecteLe,
+          JSON.stringify({
+            indicateurs: r.indicateurs,
+            liens: r.liens,
+            associes: r.associes,
+          }),
+        ],
+      );
+    }
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+  res.status(201).json({
+    termes: envoi.termes.length,
+    releves: envoi.releves.length,
+  });
+});
+
+app.get('/api/collecte', async (req, res) => {
+  const tendance =
+    typeof req.query.tendance === 'string' ? req.query.tendance : null;
+  const { rows } = await db.query(
+    `SELECT DISTINCT ON (r.terme, r.plateforme)
+            r.terme, t.trend_id, r.plateforme, r.collected_at, r.contenu,
+            count(*) OVER (PARTITION BY r.terme, r.plateforme) AS nombre
+       FROM collecte_releves r
+       LEFT JOIN collecte_termes t ON t.terme = r.terme
+      WHERE $1::text IS NULL OR t.trend_id = $1
+      ORDER BY r.terme, r.plateforme, r.collected_at DESC`,
+    [tendance],
+  );
+  const termes = new Map<
+    string,
+    { terme: string; tendance: string | null; releves: unknown[] }
+  >();
+  for (const row of rows) {
+    let entry = termes.get(row.terme);
+    if (!entry) {
+      entry = { terme: row.terme, tendance: row.trend_id, releves: [] };
+      termes.set(row.terme, entry);
+    }
+    entry.releves.push({
+      plateforme: row.plateforme,
+      collecteLe: row.collected_at.toISOString(),
+      nombreReleves: Number(row.nombre),
+      ...row.contenu,
+    });
+  }
+  res.json({ termes: [...termes.values()] });
 });
 
 app.use('/api', (_req, res) => {

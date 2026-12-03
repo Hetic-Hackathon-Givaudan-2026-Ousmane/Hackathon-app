@@ -16,6 +16,7 @@ import { journal, useJournal } from '../lib/journal.ts';
 import { useFocusOnMount } from '../lib/useFocusOnMount.ts';
 import { AppHeader } from '../ui/AppHeader.tsx';
 import { Badge } from '../ui/Badge.tsx';
+import { CollectePanel } from '../ui/CollectePanel.tsx';
 import { Passerelle } from '../ui/Passerelle.tsx';
 import ui from '../ui/ui.module.css';
 import styles from './pages.module.css';
@@ -179,6 +180,8 @@ export default function TrendPage() {
             </Link>
           </section>
         </div>
+
+        <CollectePanel tendance={signal.id} />
       </main>
 
       <aside className={styles.decisionBar} aria-label="Décision">

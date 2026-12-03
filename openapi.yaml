@@ -207,7 +207,76 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TrendError'
+  /api/collecte:
+    get:
+      operationId: getCollecte
+      summary: Lire le dernier relevé de collecte par terme et par plateforme
+      parameters:
+        - name: tendance
+          in: query
+          required: false
+          description: Ne garder que les termes rattachés à cette tendance.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Dernier relevé de chaque plateforme, regroupé par terme.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Collecte'
+    post:
+      operationId: postCollecte
+      summary: Envoyer des relevés de collecte (outil tools/collecte)
+      description: |
+        Réservé à l'outil de collecte. Exige l'en-tête
+        `Authorization: Bearer <COLLECTE_TOKEN>`. Sans COLLECTE_TOKEN côté
+        serveur, la route répond 503. Un relevé déjà reçu (même terme,
+        plateforme et date) est remplacé.
+      security:
+        - jetonCollecte: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnvoiCollecte'
+      responses:
+        '201':
+          description: Relevés enregistrés.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [termes, releves]
+                properties:
+                  termes:
+                    type: integer
+                  releves:
+                    type: integer
+        '400':
+          description: Corps invalide.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrendError'
+        '401':
+          description: Jeton absent ou invalide.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrendError'
+        '503':
+          description: Collecte désactivée (COLLECTE_TOKEN absent).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrendError'
 components:
+  securitySchemes:
+    jetonCollecte:
+      type: http
+      scheme: bearer
   parameters:
     TrendId:
       name: id
@@ -217,6 +286,107 @@ components:
       schema:
         type: string
   schemas:
+    Plateforme:
+      type: string
+      enum: [tiktok, youtube, google_trends, pinterest, reddit, creative_center]
+    ContenuReleve:
+      type: object
+      required: [indicateurs, liens, associes]
+      properties:
+        indicateurs:
+          type: array
+          maxItems: 16
+          items:
+            type: object
+            required: [libelle, valeur]
+            properties:
+              libelle:
+                type: string
+              valeur:
+                type: [number, string]
+              unite:
+                type: string
+        liens:
+          type: array
+          maxItems: 10
+          items:
+            type: object
+            required: [titre, url]
+            properties:
+              titre:
+                type: string
+              url:
+                type: string
+                format: uri
+              valeur:
+                type: string
+        associes:
+          type: array
+          maxItems: 20
+          description: Recherches ou mots-clés associés au terme.
+          items:
+            type: string
+    EnvoiCollecte:
+      type: object
+      required: [releves]
+      properties:
+        termes:
+          type: array
+          description: Rattachement des termes aux tendances de Passerelle.
+          items:
+            type: object
+            required: [terme, tendance]
+            properties:
+              terme:
+                type: string
+              tendance:
+                type: [string, 'null']
+        releves:
+          type: array
+          maxItems: 200
+          items:
+            allOf:
+              - $ref: '#/components/schemas/ContenuReleve'
+              - type: object
+                required: [terme, plateforme, collecteLe]
+                properties:
+                  terme:
+                    type: string
+                  plateforme:
+                    $ref: '#/components/schemas/Plateforme'
+                  collecteLe:
+                    type: string
+                    format: date-time
+    Collecte:
+      type: object
+      required: [termes]
+      properties:
+        termes:
+          type: array
+          items:
+            type: object
+            required: [terme, tendance, releves]
+            properties:
+              terme:
+                type: string
+              tendance:
+                type: [string, 'null']
+              releves:
+                type: array
+                items:
+                  allOf:
+                    - $ref: '#/components/schemas/ContenuReleve'
+                    - type: object
+                      required: [plateforme, collecteLe, nombreReleves]
+                      properties:
+                        plateforme:
+                          $ref: '#/components/schemas/Plateforme'
+                        collecteLe:
+                          type: string
+                          format: date-time
+                        nombreReleves:
+                          type: integer
+                          description: Nombre de relevés reçus pour ce terme et cette plateforme.
     Journal:
       type: object
       required: [decisions, sources]
