@@ -5,3 +5,11 @@ dist/
 .env
 db/data/
 .vite/
+
+# Collecte de tendances (tools/collecte) : base SQLite, captures, binaires compilés
+tools/collecte/**/data/
+tools/collecte/**/runs/
+tools/collecte/**/build/
+tools/collecte/**/*.dex
+tools/collecte/android/ocr/vision_ocr
+__pycache__/

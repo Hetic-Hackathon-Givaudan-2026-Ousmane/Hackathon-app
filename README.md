@@ -31,6 +31,7 @@ doivent être vérifiées avant toute utilisation hors démonstration.
 | Verdict et brief                              | **IA en direct** ou **pré-calculé** si validé ; sinon réponse de secours signalée à l'écran |
 | Fiches de tendances                           | **Simulé** : fichier `signals.json`, seul le chocolat de Dubaï et pistache est un cas réel  |
 | Autres tendances, volumes et dates            | **Simulé**                                                                                  |
+| Collecte sur les plateformes (fiche tendance) | **Réel** : relevés envoyés par `tools/collecte`, affichés seulement si l'API en a reçu      |
 
 ## Démarrage
 
@@ -238,6 +239,8 @@ Le contrat complet est décrit dans [`openapi.yaml`](./openapi.yaml).
 | `GET /api/journal`                    | Lire les décisions et statuts de sources enregistrés |
 | `PUT /api/journal/decisions/:id`      | Enregistrer la décision de l'analyste                |
 | `PUT /api/journal/sources/:id/:index` | Enregistrer le statut d'une source                   |
+| `GET /api/collecte?tendance=:id`      | Lire le dernier relevé par terme et par plateforme   |
+| `POST /api/collecte`                  | Envoyer des relevés (jeton `COLLECTE_TOKEN` exigé)   |
 
 Les routes `/api/verdict` et `/api/brief` attendent un identifiant de tendance
 présent dans les données de démonstration. L'API lit ces fiches dans
@@ -274,6 +277,7 @@ npm run build
 │   ├── init/                 # Schéma et données initiales PostgreSQL
 │   └── data/                 # Données PostgreSQL locales persistantes
 ├── docs/adr/                 # Décisions d'architecture
+├── tools/collecte/           # Collecte TikTok, YouTube, Trends, Pinterest (Python, hors Docker)
 ├── web/
 │   ├── src/passerelle/       # Interface et données de démonstration
 │   └── vite.config.ts        # Serveur Vite et proxy API
