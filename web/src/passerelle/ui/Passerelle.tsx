@@ -128,6 +128,10 @@ export function Passerelle({ signal }: { signal: Signal }) {
           )}
         </div>
       </div>
+      <p className={styles.scaleNote}>
+        Chaque ligne suit l’ordre chronologique ; l’espacement n’est pas
+        proportionnel aux dates et les deux lignes ne partagent pas d’échelle.
+      </p>
     </div>
   );
 }

@@ -215,15 +215,52 @@ export function monthsBetween(
   return (Number(b[1]) - Number(a[1])) * 12 + (Number(b[2]) - Number(a[2]));
 }
 
-/** Événements triés par date structurée ; ceux sans date restent à la fin, dans leur ordre d'origine. */
-export function chronological<T extends { date?: string | null }>(
-  events: T[],
-): T[] {
+const SEASONS: Record<string, [number, number]> = {
+  printemps: [3, 5],
+  ete: [6, 8],
+  automne: [9, 11],
+  hiver: [12, 14],
+};
+
+/**
+ * Période approximative lue dans un libellé saisonnier (« Automne 2024 »), en mois AAAA-MM.
+ * Saisons météorologiques ; l'hiver commence en décembre de l'année indiquée.
+ * Sert uniquement à ordonner la frise : jamais de borne de calcul.
+ */
+export function approximatePeriod(
+  when: string | null | undefined,
+): { start: string; end: string } | null {
+  const m = when
+    ? /^(printemps|[eé]t[eé]|automne|hiver)\s+(\d{4})$/i.exec(when.trim())
+    : null;
+  if (!m) return null;
+  const name = m[1].toLowerCase().replace(/[éÉ]/g, 'e');
+  const [from, to] = SEASONS[name];
+  const year = Number(m[2]);
+  const fmt = (month: number) =>
+    month > 12
+      ? `${year + 1}-${String(month - 12).padStart(2, '0')}`
+      : `${year}-${String(month).padStart(2, '0')}`;
+  return { start: fmt(from), end: fmt(to) };
+}
+
+/** Clé de tri : date structurée, sinon début de la période approximative, sinon null. */
+function sortKey(event: {
+  date?: string | null;
+  when?: string | null;
+}): string | null {
+  return event.date ?? approximatePeriod(event.when)?.start ?? null;
+}
+
+/** Événements triés par date structurée ou période approximative ; les autres restent à la fin, dans leur ordre d'origine. */
+export function chronological<
+  T extends { date?: string | null; when?: string | null },
+>(events: T[]): T[] {
   return events
     .map((event, index) => ({ event, index }))
     .sort((x, y) => {
-      const a = x.event.date ?? null;
-      const b = y.event.date ?? null;
+      const a = sortKey(x.event);
+      const b = sortKey(y.event);
       if (a === null || b === null) {
         return Number(a === null) - Number(b === null) || x.index - y.index;
       }

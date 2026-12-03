@@ -420,6 +420,36 @@
         "fenetre": "À confirmer. À partir du repère 2026-09, surveiller les prochains signaux avant toute transposition du goût au parfum.",
         "reserve": "Les données de la fiche sont simulées, pas des observations réelles. Délai non documenté : le délai goût vers parfum reste à confirmer."
       }
+    },
+    {
+      "id": "0941d1bd223ae4d181ec27093e5b6d1318cd8318f38e2538e1bb8c51a48cac5a",
+      "trendId": "chocolat-dubai-pistache",
+      "operation": "verdict",
+      "provider": "localhost:11434",
+      "model": "qwen2.5:3b",
+      "ficheHash": "a7db6042e18fa5fe19b1f339db6f8e212953cb9ad92577ae46927074bcba2b06",
+      "promptHash": "f56b685d70141e4b7efdddc321d54579e09cfbb43d91faadc241063e52df2817",
+      "generatedAt": "2026-12-02T18:38:54.015Z",
+      "result": {
+        "verdict": "Observer",
+        "justification": "Je recommande Observer parce que la fiche rapporte «Pic de recherches Google, mars 2025» — Gulf News, 07/10/2025 (chiffre non disponible ; repère chronologique : 2025-03) ; et «Chocolats fourrés à la pistache : +1 234 % de ventes sur un an (NielsenIQ)» — Gulf News, 07/10/2025, d'après NielsenIQ (chiffre clé : +1 234 % ; repère chronologique : 2025-10-07) ; ce repère doit être confirmé avant une décision de développement goût-parfum.",
+        "limites": "La fiche ne comporte qu’un seul chiffre sourcé : le verdict s’appuie sur les preuves disponibles, dont des repères chronologiques sans mesure. La mention «Pistache en parfumerie (Kayali, Prada, Hermès) : date à confirmer» (Journal du Luxe) est un récit à confirmer et ne prouve pas un usage courant en parfumerie. La mention «Parfum Dubai Chocolate d’Oud al Anfar en février, Al Hajis Kunafa Pistachio en mars» (GreekReporter, 31/03/2025) est un récit à confirmer et ne prouve pas un usage courant en parfumerie. Le délai d’environ 14 mois est un intervalle historique observé sur ce cas, pas une prévision ni une preuve de causalité."
+      }
+    },
+    {
+      "id": "523bb5f87d3810dc24ad8b6a08d04c35d92d55e58a5fe4c342650d4d8212bcec",
+      "trendId": "chocolat-dubai-pistache",
+      "operation": "brief",
+      "provider": "localhost:11434",
+      "model": "qwen2.5:3b",
+      "ficheHash": "c237c6c0bf0e62b0b207e12009151c7a287a07385418ae007f246cb88a597da9",
+      "promptHash": "aafb50fcbc6758ed9b31126a395674b679b7fc57c01ee1b4ed1c09068ee329d9",
+      "generatedAt": "2026-12-02T18:39:18.105Z",
+      "result": {
+        "pourquoi": "Piste métier : tester un concept goût avant d’étudier un relais parfum. La fiche rapporte «Chocolats fourrés à la pistache : +1 234 % de ventes sur un an (NielsenIQ)» — Gulf News, 07/10/2025, d'après NielsenIQ (chiffre clé : +1 234 % ; repère chronologique : 2025-10-07).",
+        "fenetre": "À partir du repère 2025-10-07, surveiller les prochains signaux. Repère historique : environ 14 mois entre Déc. 2023 (Vidéo TikTok virale) et Févr. 2025 (Parfum Dubai Chocolate d’Oud al Anfar), au mois près.",
+        "reserve": "Les sources de type récit ne sont pas confirmées. Le délai d’environ 14 mois est un intervalle historique observé sur ce cas, pas une prévision ni une preuve de causalité."
+      }
     }
   ]
 }

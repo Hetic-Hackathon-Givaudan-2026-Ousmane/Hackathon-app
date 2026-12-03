@@ -24,6 +24,12 @@ export function answerOrigin(
     .join(' · ');
 }
 
+/** Provenance en quelques mots ; le modèle et la date restent dans les détails. */
+export function originLabel(response: VerdictResponse | BriefResponse): string {
+  if (response.source === 'secours') return answerOrigin(response);
+  return response.source === 'cache' ? 'Réponse pré-calculée' : 'Analyse IA';
+}
+
 async function post<T>(path: string, id: string): Promise<T> {
   const ctrl = new AbortController();
   const t = window.setTimeout(() => ctrl.abort(), TIMEOUT_MS);

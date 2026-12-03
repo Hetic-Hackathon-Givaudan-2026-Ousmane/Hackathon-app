@@ -63,7 +63,6 @@
 
 .perfumeEvents {
   grid-template-columns: minmax(0, 1fr);
-  margin-left: 28%;
 }
 
 .event {
@@ -167,13 +166,16 @@
   .events[data-count='2'] {
     grid-template-columns: minmax(0, 1fr);
   }
-  .perfumeEvents {
-    margin-left: 0;
-  }
   .line {
     display: none;
   }
   .arrow {
     margin-left: 72px;
   }
+}
+
+.scaleNote {
+  margin-top: 16px;
+  color: var(--ink);
+  font-size: var(--text-small);
 }

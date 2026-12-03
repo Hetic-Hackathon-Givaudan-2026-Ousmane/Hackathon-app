@@ -1,4 +1,5 @@
 import {
+  approximatePeriod,
   articleUrl,
   chronological,
   delayLabel,
@@ -9,6 +10,10 @@ import {
   verifiedCount,
   type VerificationStatus,
 } from '../../web/src/passerelle/data/types.ts';
+import {
+  sentences,
+  summarizeRecommendation,
+} from '../../web/src/passerelle/lib/summary.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
@@ -507,10 +512,10 @@ test('délai historique : décembre 2023 → février 2025, dates manquantes et 
   assert.deepEqual(dates, [
     '2023-03',
     '2023-12',
+    null,
     '2025-02',
     '2025-03',
     '2025-03',
-    null,
   ]);
   assert.equal(chronological(dubai.events).at(0)?.antecedent, true);
 });
@@ -546,4 +551,77 @@ test('brief : référence historique ni prévision ni causalité, antécédent e
     ),
   };
   assert.equal(apiHistoricalDelay(kayaliAsDeparture)?.months, 14);
+});
+
+test('synthèse de recommandation : phrases entières, réserve et simulation visibles', () => {
+  const evidence =
+    'Je recommande Observer parce que la fiche rapporte «A» — X (chiffre : 5 %) ; et «B» — Y (chiffre non disponible) ; ce repère doit être confirmé.';
+  const limites =
+    'La fiche ne comporte qu’un seul chiffre sourcé. Cette fiche est simulée et ne constitue pas une observation réelle. La mention «C» est un récit à confirmer.';
+  const full = summarizeRecommendation({ justification: evidence, limites });
+  assert.equal(
+    full.lead,
+    'Passerelle recommande Observer : la fiche rapporte «A» (X) et «B» (Y). Ces éléments doivent être confirmés.',
+  );
+  assert.ok(!full.lead.includes('Ce repère'));
+  assert.match(full.reserve ?? '', /récit à confirmer\.$/);
+  assert.match(full.simulated ?? '', /simulée/);
+
+  const fallback = summarizeRecommendation({
+    justification: 'Je recommande Observer car les données sont limitées.',
+    limites: '',
+  });
+  assert.equal(
+    fallback.lead,
+    'Passerelle recommande Observer car les données sont limitées.',
+  );
+  assert.equal(fallback.reserve, null);
+
+  for (const text of [full.lead, full.reserve ?? '', fallback.lead]) {
+    assert.ok(!text.includes('…'));
+    assert.ok(/[.!?]$/.test(text));
+  }
+  assert.deepEqual(sentences('Un. Deux ! Trois ?'), [
+    'Un.',
+    'Deux !',
+    'Trois ?',
+  ]);
+});
+
+test('frise : période approximative ordonnée sans servir de borne de calcul', () => {
+  const dubai = trendsById.get('chocolat-dubai-pistache');
+  if (!dubai) throw new Error('Fiche chocolat absente');
+  assert.deepEqual(approximatePeriod('Automne 2024'), {
+    start: '2024-09',
+    end: '2024-11',
+  });
+  assert.deepEqual(approximatePeriod('Hiver 2024'), {
+    start: '2024-12',
+    end: '2025-02',
+  });
+  assert.equal(approximatePeriod('Bientôt'), null);
+  assert.equal(approximatePeriod(null), null);
+
+  const taste = chronological(dubai.events).filter((e) => e.lane === 'gout');
+  assert.deepEqual(
+    taste.map((e) => e.when),
+    ['Déc. 2023', 'Automne 2024', 'Mars 2025'],
+  );
+  const autumn = taste[1];
+  assert.equal(autumn.date ?? null, null);
+  assert.equal(autumn.reliability, 'a-confirmer');
+
+  const all = chronological(dubai.events).map((e) => e.when);
+  assert.ok(all.indexOf('Mars 2023') < all.indexOf('Déc. 2023'));
+
+  const withBounds = historicalDelay(dubai);
+  assert.equal(withBounds?.months, 14);
+  assert.equal(withBounds?.from.when, 'Déc. 2023');
+
+  const noOther = chronological([
+    { when: 'Automne 2024', date: null },
+    { when: 'Date inconnue', date: null },
+    { when: 'Août 2024', date: '2024-08' },
+  ]).map((e) => e.when);
+  assert.deepEqual(noOther, ['Août 2024', 'Automne 2024', 'Date inconnue']);
 });
