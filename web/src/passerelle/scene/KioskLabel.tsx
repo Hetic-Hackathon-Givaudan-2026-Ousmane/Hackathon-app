@@ -1,5 +1,5 @@
 import type { Signal } from '../data/types.ts';
-import { STAGE_LABEL } from '../data/types.ts';
+import { universeStages } from '../data/types.ts';
 import { intensityPhrase } from '../lib/format.ts';
 import { activeId, useScene } from '../lib/store.ts';
 import {
@@ -47,7 +47,7 @@ export function KioskLabel({ signal }: { signal: Signal }) {
       {mode === 'active' ? (
         <span className={styles.more}>
           <span>
-            {STAGE_LABEL[signal.stage]},{' '}
+            Goût · {universeStages(signal).gout.label},{' '}
             {intensityPhrase(signal.signalIntensity).toLowerCase()}
           </span>
           {signal.isSimulated ? (

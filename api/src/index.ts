@@ -6,10 +6,13 @@ import { fileURLToPath } from 'node:url';
 import {
   applyVerdictRule,
   askStructured,
+  contextFor,
   fallbackBrief,
   fallbackVerdict,
-  ficheFor,
   prompts,
+  renderBriefSelection,
+  renderVerdictSelection,
+  schemaFor,
   trendsById,
   validateBrief,
   validateVerdict,
@@ -251,15 +254,24 @@ app.post(['/api/verdict', '/api/brief'], async (req, res) => {
     return;
   }
   try {
-    const raw = await askStructured(prompts[operation], ficheFor(trend));
+    const raw = await askStructured(
+      prompts[operation],
+      contextFor(trend, operation),
+      20_000,
+      schemaFor(operation, trend),
+    );
     const result: TrendResponse | BriefResponse =
       operation === 'verdict'
         ? {
-            ...applyVerdictRule(validateVerdict(raw, trend), trend),
+            ...applyVerdictRule(renderVerdictSelection(raw, trend), trend),
             source: 'ia',
             model: AI_MODEL,
           }
-        : { brief: validateBrief(raw, trend), source: 'ia', model: AI_MODEL };
+        : {
+            brief: renderBriefSelection(raw, trend),
+            source: 'ia',
+            model: AI_MODEL,
+          };
     liveCache.set(key, result);
     res.json(result);
   } catch (error) {

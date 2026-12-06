@@ -73,7 +73,21 @@ function save(path: string, body: unknown) {
 void hydrate();
 
 export const journal = {
-  setDecision(id: string, verdict: Verdict) {
+  /** Enregistre d'abord dans la base : l'état local n'est mis à jour qu'après confirmation de l'API. */
+  async setDecision(id: string, verdict: Verdict): Promise<boolean> {
+    try {
+      const res = await fetch(
+        `/api/journal/decisions/${encodeURIComponent(id)}`,
+        {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ verdict }),
+        },
+      );
+      if (!res.ok) return false;
+    } catch {
+      return false;
+    }
     commit({
       ...state,
       decisions: {
@@ -81,7 +95,7 @@ export const journal = {
         [id]: { verdict, at: new Date().toISOString() },
       },
     });
-    save(`/api/journal/decisions/${encodeURIComponent(id)}`, { verdict });
+    return true;
   },
   setSourceStatus(
     id: string,

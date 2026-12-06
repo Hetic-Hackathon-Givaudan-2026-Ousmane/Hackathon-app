@@ -2,9 +2,11 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { signals } from '../data/signals.ts';
 import {
-  STAGE_LABEL,
+  delayLabel,
+  historicalDelay,
   STAGE_ORDER,
   sourceTypeCount,
+  universeStages,
   type Signal,
 } from '../data/types.ts';
 import { useJournal } from '../lib/journal.ts';
@@ -20,7 +22,7 @@ const RANK = { Suivre: 0, Observer: 1, Ignorer: 2 } as const;
 
 const COLUMNS: { key: Key; label: string }[] = [
   { key: 'name', label: 'Tendance' },
-  { key: 'stage', label: 'Stade' },
+  { key: 'stage', label: 'Stades goût et parfum' },
   { key: 'verdict', label: 'Proposition' },
   { key: 'decision', label: 'Votre décision' },
   { key: 'types', label: 'Types de sources' },
@@ -68,7 +70,7 @@ export default function DashboardPage() {
     },
     {
       value: signals.filter((s) => s.stage === 'hausse').length,
-      label: 'Tendances en hausse',
+      label: 'Goûts en hausse',
     },
     { value: decided, label: 'Décisions prises' },
   ];
@@ -155,16 +157,20 @@ export default function DashboardPage() {
                         {s.isSimulated ? ' (simulée)' : ' (cas réel)'}
                       </span>
                     </th>
-                    <td>{STAGE_LABEL[s.stage]}</td>
+                    <td>
+                      Goût · {universeStages(s).gout.label}
+                      <br />
+                      <span className={styles.small}>
+                        Parfum · {universeStages(s).parfum.label}
+                      </span>
+                    </td>
                     <td>{s.verdict}</td>
                     <td className={d ? undefined : styles.mutedText}>
                       {d ?? 'Pas encore décidé'}
                     </td>
                     <td className="tabular">{sourceTypeCount(s)} sur 3</td>
-                    <td
-                      className={s.gustoToPerfumeDelay ? undefined : ui.pending}
-                    >
-                      {s.gustoToPerfumeDelay ?? 'À confirmer'}
+                    <td className={historicalDelay(s) ? undefined : ui.pending}>
+                      {delayLabel(s)}
                     </td>
                   </tr>
                 );

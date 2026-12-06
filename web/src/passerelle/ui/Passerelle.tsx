@@ -1,4 +1,8 @@
-import type { Signal, TimelineEvent } from '../data/types.ts';
+import {
+  chronological,
+  type Signal,
+  type TimelineEvent,
+} from '../data/types.ts';
 import { Badge } from './Badge.tsx';
 import styles from './Passerelle.module.css';
 
@@ -25,6 +29,15 @@ function EventItem({
       <p>
         {e.when ?? 'Date à confirmer'} : {e.text}
       </p>
+      {e.antecedent ? <Badge kind="neutre">Antécédent</Badge> : null}
+      {e.caution ? <p>{e.caution}</p> : null}
+      {e.reference?.url ? (
+        <a href={e.reference.url} target="_blank" rel="noreferrer">
+          {e.reference.outlet}
+        </a>
+      ) : e.reference ? (
+        <p>{e.reference.outlet} : lien de l’article à renseigner</p>
+      ) : null}
       {e.reliability === 'a-confirmer' ? <Badge kind="a-confirmer" /> : null}
       {e.reliability === 'recit' ? (
         <Badge kind="recit">
@@ -36,8 +49,10 @@ function EventItem({
 }
 
 export function Passerelle({ signal }: { signal: Signal }) {
-  const taste = signal.events.filter((e) => e.lane === 'gout');
-  const perfume = signal.events.filter((e) => e.lane === 'parfum');
+  const taste = chronological(signal.events).filter((e) => e.lane === 'gout');
+  const perfume = chronological(signal.events).filter(
+    (e) => e.lane === 'parfum',
+  );
   const arrowDelay = 150 + taste.length * 250;
   return (
     <div className={styles.timeline}>
@@ -113,6 +128,10 @@ export function Passerelle({ signal }: { signal: Signal }) {
           )}
         </div>
       </div>
+      <p className={styles.scaleNote}>
+        Chaque ligne suit l’ordre chronologique ; l’espacement n’est pas
+        proportionnel aux dates et les deux lignes ne partagent pas d’échelle.
+      </p>
     </div>
   );
 }

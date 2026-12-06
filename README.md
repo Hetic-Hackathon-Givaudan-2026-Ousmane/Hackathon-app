@@ -1,5 +1,7 @@
 # Passerelle
 
+**Démonstration publique :** <https://rok-hackathon-app.onrender.com/>
+
 Passerelle est un prototype de détecteur de tendances qui explore le passage
 d'un signal observé dans le goût vers la parfumerie. Une place interactive
 présente huit tendances, leurs sources, une proposition de suivi et un brief
@@ -19,9 +21,10 @@ dev container du dépôt.
 - **Brief** (`/tendance/:id/brief`) : préparer un brief relu par l'utilisateur.
 - **Tableau de bord** (`/tableau-de-bord`) : comparer les huit tendances.
 
-Le chocolat de Dubaï et pistache est le seul cas présenté comme réel ; les
-autres tendances sont des exemples simulés. Les sources et dates affichées
-doivent être vérifiées avant toute utilisation hors démonstration.
+Le chocolat de Dubaï et pistache est le seul cas présenté comme réel ; les sept
+autres tendances, ainsi que leurs chiffres, volumes et dates, sont simulés. Les
+sources et dates affichées doivent être vérifiées avant toute utilisation hors
+démonstration.
 
 ## Ce qui est réel et ce qui est simulé
 
@@ -62,7 +65,7 @@ ports 3000 et 5173.
 
 L'image Docker compile l'API et le front ; Express sert les deux sur un seul
 port. Le déploiement est manuel : aucune ressource Render n'est créée par ce
-dépôt. Consultez la [décision proposée](./docs/adr/004-deploiement-render.md).
+dépôt. Consultez la [décision de déploiement](./docs/adr/004-deploiement.md).
 
 1. Sur Render, créez un **Postgres** :
    - **Name** : `passerelle-db` ; **Region** : `Frankfurt` (ou la même région
@@ -308,3 +311,6 @@ npm run build
 Consultez les [ADR](./docs/adr/) avant de modifier un composant ou d'ajouter une
 dépendance. Toute modification du contrat des routes doit également mettre à
 jour [`openapi.yaml`](./openapi.yaml).
+
+Les retours d'expérience du projet sont dans
+[`docs/retrospectives/`](./docs/retrospectives/).

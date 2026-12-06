@@ -37,7 +37,7 @@ export function fallbackBrief(s: Signal): Brief {
       s.sources.some((x) => x.label === 'Récit')
         ? 'Une partie des sources sont des récits, pas des faits mesurés.'
         : '',
-      'Délai goût vers parfum à confirmer.',
+      'Délai goût vers parfum non documenté.',
     ]
       .filter(Boolean)
       .join(' '),

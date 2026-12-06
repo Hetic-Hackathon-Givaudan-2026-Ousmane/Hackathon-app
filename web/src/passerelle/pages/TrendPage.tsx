@@ -1,24 +1,56 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { getSignal } from '../data/signals.ts';
 import {
+  articleUrl,
   CORE_TYPES,
+  delayLabel,
+  historicalDelay,
+  keyFigureText,
   labelText,
+  NO_LINK_LABEL,
+  NO_TRACE_LABEL,
   SOURCE_TYPE_LABEL,
-  STAGE_LABEL,
-  STAGE_ORDER,
   sourceTypeCount,
+  universeStages,
+  type Source,
   type Verdict,
   type VerdictResponse,
 } from '../data/types.ts';
-import { answerOrigin, fetchVerdict } from '../lib/api.ts';
-import { journal, useJournal } from '../lib/journal.ts';
+import { formatDate } from '../lib/format.ts';
+import { answerOrigin, fetchVerdict, originLabel } from '../lib/api.ts';
+import { summarizeRecommendation } from '../lib/summary.ts';
+import {
+  journal,
+  statusesFor,
+  useJournal,
+  type SourceStatus,
+} from '../lib/journal.ts';
 import { useFocusOnMount } from '../lib/useFocusOnMount.ts';
 import { AppHeader } from '../ui/AppHeader.tsx';
 import { Badge } from '../ui/Badge.tsx';
+import { Disclosure } from '../ui/Disclosure.tsx';
 import { Passerelle } from '../ui/Passerelle.tsx';
 import ui from '../ui/ui.module.css';
 import styles from './pages.module.css';
+import trend from './trend.module.css';
+
+function verificationText(
+  s: Pick<Source, 'label' | 'type'>,
+  status: SourceStatus,
+): string {
+  if (labelText(s) === 'Récit de presse')
+    return 'Récit de presse : non compté comme vérifié';
+  if (status === 'verifiee') return 'Vérifiée par l’analyste';
+  if (status === 'a-confirmer') return 'À confirmer par l’analyste';
+  return 'Pas encore vérifiée par l’analyste';
+}
+
+const VERDICT_TONE: Record<Verdict, string> = {
+  Suivre: trend.toneFollow,
+  Observer: trend.toneWatch,
+  Ignorer: trend.toneIgnore,
+};
 
 const DECISION_CLASS: Record<Verdict, string> = {
   Suivre: ui.follow,
@@ -32,8 +64,17 @@ export default function TrendPage() {
   const signal = getSignal(id);
   const j = useJournal();
   const [proposal, setProposal] = useState<VerdictResponse | null>(null);
-  const [justSaved, setJustSaved] = useState(false);
+  const [saveState, setSaveState] = useState<
+    'idle' | 'saving' | 'saved' | 'error'
+  >('idle');
   const titleRef = useFocusOnMount<HTMLHeadingElement>(id);
+
+  const currentId = useRef(id);
+  currentId.current = id;
+
+  useEffect(() => {
+    setSaveState('idle');
+  }, [id]);
 
   useEffect(() => {
     if (!signal) return;
@@ -55,21 +96,31 @@ export default function TrendPage() {
   if (!signal) return <Navigate to="/" replace />;
 
   const decision = j.decisions[signal.id]?.verdict ?? null;
-  const coreSources = signal.sources.filter((s) => CORE_TYPES.includes(s.type));
+  const statuses = statusesFor(j, signal.id, signal.sources.length);
+  const coreSources = signal.sources
+    .map((s, index) => ({ s, status: statuses[index] }))
+    .filter(({ s }) => CORE_TYPES.includes(s.type));
   const types = sourceTypeCount(signal);
-  const stageIndex = STAGE_ORDER.indexOf(signal.stage);
+  const delay = historicalDelay(signal);
+  const datesToConfirm = Boolean(delay?.from.caution || delay?.to.caution);
+  const { gout, parfum } = universeStages(signal);
   const outlets = [
     ...new Set(signal.sources.map((s) => s.outlet.split(',')[0])),
   ].join(' ; ');
+  const summary = proposal ? summarizeRecommendation(proposal) : null;
+  const antecedents = signal.events.filter((e) => e.antecedent);
 
-  const decide = (v: Verdict) => {
-    journal.setDecision(signal.id, v);
-    setJustSaved(true);
-    if (v === 'Suivre') navigate(`/tendance/${signal.id}/brief`);
+  const decide = async (v: Verdict) => {
+    const trendId = signal.id;
+    setSaveState('saving');
+    const ok = await journal.setDecision(trendId, v);
+    if (currentId.current !== trendId) return;
+    setSaveState(ok ? 'saved' : 'error');
+    if (ok && v === 'Suivre') navigate(`/tendance/${trendId}/brief`);
   };
 
   return (
-    <div className={styles.shell} data-bar="decision">
+    <div className={styles.shell}>
       <AppHeader
         tag={signal.isSimulated ? 'Données simulées' : 'Cas de démonstration'}
       />
@@ -82,67 +133,160 @@ export default function TrendPage() {
           <p className={styles.subtitle}>{signal.hook}</p>
         </section>
 
-        <section
-          className={styles.metrics}
-          aria-label="Indicateurs de tendance"
-        >
-          <article className={`${ui.card} ${styles.metric} ${styles.cycle}`}>
-            <p className={ui.label}>Stade du cycle</p>
-            <p className={ui.value}>{STAGE_LABEL[signal.stage]}</p>
-            <div className={styles.cycleScale}>
-              <div className={styles.cycleTrack} aria-hidden="true">
-                {STAGE_ORDER.map((s, i) => (
-                  <span
-                    key={s}
-                    className={styles.cycleDot}
-                    data-active={i === stageIndex || undefined}
-                  />
-                ))}
-              </div>
-              <ol className={styles.cycleLabels} aria-label="Stades du cycle">
-                {STAGE_ORDER.map((s, i) => (
-                  <li
-                    key={s}
-                    data-active={i === stageIndex || undefined}
-                    aria-current={i === stageIndex ? 'step' : undefined}
-                  >
-                    {STAGE_LABEL[s]}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </article>
-          <article className={`${ui.card} ${styles.metric}`}>
-            <p className={ui.label}>Sources croisées</p>
-            <p className={ui.value}>
-              {types} type{types > 1 ? 's' : ''} de sources sur 3
-            </p>
-          </article>
-          <article className={`${ui.card} ${styles.metric}`}>
-            <p className={ui.label}>Délai goût vers parfum</p>
-            <p
-              className={`${ui.value} ${signal.gustoToPerfumeDelay ? '' : ui.pending}`}
-            >
-              {signal.gustoToPerfumeDelay ?? 'À confirmer'}
-            </p>
-          </article>
-        </section>
-
-        <div className={styles.contentGrid}>
-          <section aria-labelledby="bridge-title" className={styles.minw}>
-            <h2 id="bridge-title" className={styles.h2}>
-              La passerelle
+        <div className={trend.decisionRow}>
+          <section
+            className={`${trend.recommendation} ${proposal ? VERDICT_TONE[proposal.verdict] : ''}`}
+            aria-labelledby="reco-title"
+          >
+            <h2 id="reco-title" className={trend.cardTitle}>
+              Recommandation de Passerelle
             </h2>
-            <Passerelle signal={signal} />
+            {proposal && summary ? (
+              <>
+                <p className={trend.verdictLine}>
+                  <strong className={trend.verdict}>{proposal.verdict}</strong>
+                  <span className={trend.origin}>{originLabel(proposal)}</span>
+                </p>
+                <p className={trend.lead}>{summary.lead}</p>
+                {summary.reserve ? (
+                  <p className={trend.reserve}>
+                    <strong>Réserve principale :</strong> {summary.reserve}
+                  </p>
+                ) : null}
+                {summary.simulated ? (
+                  <p className={trend.reserve}>
+                    <strong>Données simulées :</strong> {summary.simulated}
+                  </p>
+                ) : null}
+                {proposal.source === 'secours' ? (
+                  <p className={trend.reserve} role="status">
+                    <strong>Résultat de secours :</strong>{' '}
+                    {answerOrigin(proposal)}, à relire.
+                    {proposal.message ? ` ${proposal.message}` : ''}
+                  </p>
+                ) : null}
+              </>
+            ) : (
+              <p className={trend.lead} role="status">
+                Analyse des sources en cours
+              </p>
+            )}
           </section>
 
-          <section aria-labelledby="sources-title" className={styles.minw}>
-            <h2 id="sources-title" className={styles.h2}>
-              Sources croisées
+          <section className={trend.decision} aria-labelledby="decision-title">
+            <h2 id="decision-title" className={trend.cardTitle}>
+              Votre décision
             </h2>
+            <div
+              className={styles.buttons}
+              role="group"
+              aria-label="Votre décision"
+            >
+              {(['Suivre', 'Observer', 'Ignorer'] as Verdict[]).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  className={`${ui.button} ${DECISION_CLASS[v]}`}
+                  aria-pressed={decision === v}
+                  disabled={saveState === 'saving'}
+                  onClick={() => void decide(v)}
+                >
+                  {v}
+                </button>
+              ))}
+            </div>
+            <dl className={trend.compare}>
+              <div>
+                <dt>Recommandation</dt>
+                <dd>{proposal ? proposal.verdict : 'en cours'}</dd>
+              </div>
+              <div>
+                <dt>Choix enregistré</dt>
+                <dd>{decision ?? 'aucun'}</dd>
+              </div>
+            </dl>
+            <p className={trend.status} role="status" aria-live="polite">
+              {saveState !== 'saving' &&
+              saveState !== 'error' &&
+              decision &&
+              proposal &&
+              decision !== proposal.verdict
+                ? 'Votre choix diffère de la recommandation : il reste le vôtre. '
+                : ''}
+              {saveState === 'saving'
+                ? 'Enregistrement en cours…'
+                : saveState === 'saved'
+                  ? 'Décision enregistrée dans votre suivi.'
+                  : saveState === 'error'
+                    ? 'Échec de l’enregistrement : votre choix n’a pas été sauvegardé. Réessayez.'
+                    : decision
+                      ? ''
+                      : 'La décision reste la vôtre.'}
+            </p>
+          </section>
+        </div>
+
+        <section className={trend.markers} aria-label="Repères de la tendance">
+          <div className={trend.marker}>
+            <p className={ui.label}>Stade de la tendance</p>
+            <p className={trend.markerLine}>
+              <span className={trend.tag} data-lane="gout">
+                Goût
+              </span>
+              {gout.label}
+            </p>
+            <p
+              className={`${trend.markerLine} ${parfum.label.startsWith(NO_TRACE_LABEL) ? ui.pending : ''}`}
+            >
+              <span className={trend.tag} data-lane="parfum">
+                Parfum
+              </span>
+              {parfum.label}
+            </p>
+          </div>
+          <div className={trend.marker}>
+            <p className={ui.label}>Diversité des sources</p>
+            <p className={trend.markerValue}>{types} types sur 3</p>
+            <p className={trend.markerNote}>
+              Indique la variété des sources, pas leur fiabilité.
+            </p>
+          </div>
+          <div className={trend.marker}>
+            <p className={ui.label}>Délai historique</p>
+            {delay ? (
+              <>
+                <p className={trend.markerValue}>≈ {delay.months} mois</p>
+                <p className={trend.markerNote}>
+                  Intervalle historique
+                  {datesToConfirm ? ' · dates à confirmer' : ''}
+                </p>
+                <p className={trend.markerNote}>
+                  Ni prévision ni preuve de causalité
+                </p>
+              </>
+            ) : (
+              <p className={`${trend.markerValue} ${ui.pending}`}>
+                {delayLabel(signal)}
+              </p>
+            )}
+          </div>
+        </section>
+
+        <div className={trend.details}>
+          <Disclosure
+            title="Chronologie goût / parfum"
+            hint="La passerelle entre alimentaire et parfumerie"
+          >
+            <Passerelle signal={signal} />
+          </Disclosure>
+
+          <Disclosure
+            title="Sources"
+            hint={`${signal.sources.length} sources, dont ${types} types croisés`}
+          >
             <ul className={styles.sourceList}>
               {CORE_TYPES.map((t) => {
-                const items = coreSources.filter((s) => s.type === t);
+                const items = coreSources.filter(({ s }) => s.type === t);
                 if (!items.length) {
                   return (
                     <li key={t} className={`${ui.card} ${styles.sourceCard}`}>
@@ -153,7 +297,7 @@ export default function TrendPage() {
                     </li>
                   );
                 }
-                return items.map((s, i) => (
+                return items.map(({ s, status }, i) => (
                   <li
                     key={`${t}-${i}`}
                     className={`${ui.card} ${styles.sourceCard}`}
@@ -161,6 +305,28 @@ export default function TrendPage() {
                     <div>
                       <p className={ui.label}>{SOURCE_TYPE_LABEL[t]}</p>
                       <p>{s.excerpt}</p>
+                      <p className={styles.small}>
+                        {s.outlet} · {formatDate(s.date)}
+                      </p>
+                      <p className={s.keyFigure ? undefined : ui.pending}>
+                        {keyFigureText(s)}
+                      </p>
+                      <p className={styles.small}>
+                        {verificationText(s, status)}
+                      </p>
+                      {articleUrl(s) ? (
+                        <a
+                          className={ui.link}
+                          href={articleUrl(s) ?? undefined}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          aria-label={`Ouvrir l’article : ${s.outlet} (nouvel onglet)`}
+                        >
+                          Ouvrir l’article
+                        </a>
+                      ) : (
+                        <span className={ui.pending}>{NO_LINK_LABEL}</span>
+                      )}
                     </div>
                     <Badge kind={s.label === 'Fait' ? 'fait' : 'recit'}>
                       {labelText(s)}
@@ -177,66 +343,96 @@ export default function TrendPage() {
             <Link to={`/tendance/${signal.id}/sources`} className={ui.link}>
               Voir les sources
             </Link>
-          </section>
-        </div>
-      </main>
+          </Disclosure>
 
-      <aside className={styles.decisionBar} aria-label="Décision">
-        <div className={styles.barInner}>
-          <div className={styles.proposal}>
+          <Disclosure title="Comprendre la recommandation">
             {proposal ? (
               <>
-                <p className={styles.proposalTitle}>
-                  Proposition de Passerelle :{' '}
-                  <strong>{proposal.verdict}</strong>
-                </p>
-                <p className={styles.justification}>
-                  {proposal.justification} La décision reste la vôtre.
-                </p>
-                <p className={styles.proposalNote}>
-                  {answerOrigin(proposal)}
-                  <span className={styles.limits}>
-                    {' : à confirmer, '}
-                    {proposal.limites.charAt(0).toLowerCase() +
-                      proposal.limites.slice(1)}
-                  </span>
-                </p>
-                {proposal.message && <p role="status">{proposal.message}</p>}
+                <div>
+                  <h3 className={trend.h3}>Justification complète</h3>
+                  <p>{proposal.justification}</p>
+                </div>
+                <div>
+                  <h3 className={trend.h3}>Limites</h3>
+                  <p>{proposal.limites}</p>
+                </div>
               </>
             ) : (
-              <p className={styles.proposalTitle} role="status">
-                Analyse des sources en cours
+              <p role="status">Analyse des sources en cours</p>
+            )}
+          </Disclosure>
+
+          <Disclosure title="Délai historique : bornes et références">
+            {delay ? (
+              <>
+                <p>
+                  {delayLabel(signal)}. Calcul : {delay.from.date} →{' '}
+                  {delay.to.date}, soit {delay.months} mois (précision au mois).
+                  Intervalle historique entre les événements retenus ; ni
+                  prévision ni preuve de causalité.
+                </p>
+                <ul className={trend.bounds}>
+                  {[
+                    { role: 'Départ (goût)', e: delay.from },
+                    { role: 'Arrivée (parfum)', e: delay.to },
+                    ...antecedents.map((e) => ({
+                      role: 'Antécédent (hors calcul)',
+                      e,
+                    })),
+                  ].map(({ role, e }, i) => (
+                    <li key={i}>
+                      <p className={ui.label}>{role}</p>
+                      <p>
+                        {e.when} : {e.text}
+                      </p>
+                      {e.reference ? (
+                        <p className={styles.small}>
+                          {e.reference.outlet}
+                          {e.reference.date
+                            ? ` · ${formatDate(e.reference.date)}`
+                            : ''}
+                          {' · '}
+                          {e.reference.url ? (
+                            <a
+                              className={ui.link}
+                              href={e.reference.url}
+                              target="_blank"
+                              rel="noreferrer noopener"
+                            >
+                              Ouvrir la référence
+                            </a>
+                          ) : (
+                            <span className={ui.pending}>{NO_LINK_LABEL}</span>
+                          )}
+                        </p>
+                      ) : null}
+                      {e.caution ? (
+                        <p className={styles.small}>{e.caution}</p>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p>
+                Délai non documenté : la fiche ne contient pas deux événements
+                datés, l’un côté goût et l’autre côté parfum.
               </p>
             )}
-          </div>
-          <div className={styles.decisionActions}>
-            <div
-              className={styles.buttons}
-              role="group"
-              aria-label="Votre décision"
-            >
-              {(['Suivre', 'Observer', 'Ignorer'] as Verdict[]).map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  className={`${ui.button} ${DECISION_CLASS[v]}`}
-                  aria-pressed={decision === v}
-                  onClick={() => decide(v)}
-                >
-                  {v}
-                </button>
-              ))}
-            </div>
-            <p className={styles.proposalNote} role="status" aria-live="polite">
-              {decision
-                ? justSaved
-                  ? 'Décision enregistrée dans votre suivi.'
-                  : `Votre décision : ${decision}.`
-                : ' '}
-            </p>
-          </div>
+          </Disclosure>
+
+          <Disclosure title="Détails de l’analyse">
+            {proposal ? (
+              <>
+                <p>{answerOrigin(proposal)}</p>
+                {proposal.message ? <p>{proposal.message}</p> : null}
+              </>
+            ) : (
+              <p role="status">Analyse des sources en cours</p>
+            )}
+          </Disclosure>
         </div>
-      </aside>
+      </main>
     </div>
   );
 }
